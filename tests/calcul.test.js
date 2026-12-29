@@ -83,3 +83,12 @@ test('sauvegarde abîmée : retour aux valeurs par défaut', () => {
   assert.equal(fusionner(e, { recette: { w: 'x', sel: 1.8 } }).recette.sel, 1.8)
   assert.equal(fusionner(e, { recette: { w: 'x' } }).recette.w, 220)
 })
+test('changer le poids de farine met tous les poids à l’échelle', () => {
+  const a = calculer(base)
+  for (const poidsFarine of [100, 750, 1000, 1500, 5000]) {
+    const b = calculer({ ...base, poidsFarine })
+    const k = poidsFarine / 500
+    for (const c of ['farine', 'eau', 'agent', 'sel']) proche(b.peser[c], a.peser[c] * k)
+    proche(b.total, a.total * k); proche(b.hydratationReelle, a.hydratationReelle); proche(b.tEau, a.tEau)
+  }
+})

@@ -24,6 +24,8 @@ export const FARINES = {
   seigle: { nom: 'Seigle T130', w: null, hydraMax: 88 },
 }
 
+export const POIDS_FARINE = { min: 100, max: 5000, rapides: [500, 750, 1000, 1500] }
+
 export const PETRISSAGES = {
   main: { nom: 'À la main', friction: 1 },
   robot: { nom: 'Au robot', friction: 4 },

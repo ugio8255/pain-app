@@ -141,3 +141,9 @@ nav [aria-current] { border-top-color: var(--bleu); color: var(--bleu); font-wei
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-width: 349px) { .grille { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 349px) { .options { font-size: .875rem; } }
+
+.poids { display: grid; gap: 8px; }
+.poids .saisie input { font-size: 1.35rem; }
+.rapides { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.rapides button { min-height: 44px; padding: 0 2px; border: 1px solid var(--doux); border-radius: 8px; background: var(--carte); white-space: nowrap; cursor: pointer; }
+.rapides [aria-pressed='true'] { background: var(--bleu); border-color: var(--bleu); color: var(--sur-bleu); font-weight: 600; }

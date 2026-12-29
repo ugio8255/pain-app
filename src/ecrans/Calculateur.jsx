@@ -1,4 +1,4 @@
-import { AGENTS, FARINES, PETRISSAGES } from '../lib/calcul.js'
+import { AGENTS, FARINES, PETRISSAGES, POIDS_FARINE } from '../lib/calcul.js'
 import { fmtDuree, fmtG, fmtN, fmtPct } from '../lib/format.js'
 import { Avis, Choix, Nombre } from '../champs.jsx'
 
@@ -31,6 +31,18 @@ export default function Calculateur({ recette: r, res, modifier }) {
 
       <section>
         <h2>Recette</h2>
+        <div className="poids">
+          <Nombre label="Poids de farine" unite="g" valeur={r.poidsFarine} min={POIDS_FARINE.min} max={POIDS_FARINE.max} pas={50}
+            onChange={(poidsFarine) => maj({ poidsFarine })} />
+          <div className="rapides" role="group" aria-label="Poids de farine rapides">
+            {POIDS_FARINE.rapides.map((g) => (
+              <button key={g} type="button" aria-pressed={r.poidsFarine === g} onClick={() => maj({ poidsFarine: g })}>
+                {g < 1000 ? `${g} g` : `${fmtG(g / 1000)} kg`}
+              </button>
+            ))}
+          </div>
+          <p className="aide">De 100 g à 5 kg. Les pourcentages sont conservés, les poids suivent.</p>
+        </div>
         <Choix legende="Agent levant" options={agents} valeur={r.agent} onChange={(id) => maj({ agent: id })} />
         <div className="champ">
           <label htmlFor="farine">Type de farine</label>
@@ -46,7 +58,6 @@ export default function Calculateur({ recette: r, res, modifier }) {
             <Nombre label="Force" unite="W" valeur={r.w} min={80} max={420} pas={10} onChange={(w) => maj({ w })}
               aide={`Jusqu'à ${fmtN(res.hydratationMax)} % d'eau`} />
           )}
-          <Nombre label="Farine" unite="g" valeur={r.poidsFarine} min={50} max={20000} pas={50} onChange={(poidsFarine) => maj({ poidsFarine })} />
           <Nombre label="Hydratation" unite="%" valeur={r.hydratation} min={40} max={110} onChange={(hydratation) => maj({ hydratation })} aide="Hors levain" />
           <Nombre label="Eau" unite="g" valeur={res.peser.eau} min={r.poidsFarine * 0.4} max={r.poidsFarine * 1.1} pas={5}
             onChange={(g) => maj({ hydratation: (g / r.poidsFarine) * 100 })} aide="Liée à l'hydratation" />

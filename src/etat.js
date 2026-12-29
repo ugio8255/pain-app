@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { AGENTS, FARINES, PETRISSAGES } from './lib/calcul.js'
+import { AGENTS, FARINES, PETRISSAGES, POIDS_FARINE } from './lib/calcul.js'
 import { versChamp } from './lib/format.js'
 
 const CLE = 'pain-maison-v1'
@@ -47,6 +47,8 @@ function charger() {
   if (!AGENTS[etat.recette.agent]) etat.recette.agent = base.recette.agent
   if (!FARINES[etat.recette.farine]) etat.recette.farine = base.recette.farine
   if (!PETRISSAGES[etat.recette.petrissage]) etat.recette.petrissage = base.recette.petrissage
+
+  etat.recette.poidsFarine = Math.min(POIDS_FARINE.max, Math.max(POIDS_FARINE.min, etat.recette.poidsFarine))
 
   // Une heure de sortie dépassée est reportée au prochain jour, à la même heure.
   const pret = new Date(etat.planning.pret)
