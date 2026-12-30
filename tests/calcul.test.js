@@ -204,3 +204,9 @@ test('planning par défaut : cuisson sourcée à une seule température', () => 
   assert.ok(!e.some((x) => x.id === 'cuisson2'))
   assert.match(e.find((x) => x.id === 'cuisson1').texte, /96-98 °C à cœur/)
 })
+test('anciens moules enregistrés : conservés tels quels à la sauvegarde', () => {
+  const creations = { moules: [{ id: 'a', nom: 'Cube', forme: 'cube', longueur: 16.3, couvercle: true }], reglages: { x: 1 } }
+  const r = reparer({ onglet: 'creations', recette: std, creations })
+  assert.deepEqual(r.creations, creations); assert.deepEqual(reparer(JSON.parse(JSON.stringify(r))).creations, creations)
+  assert.ok(!('creations' in exemple()) && !('creations' in reparer({ recette: std })))
+})

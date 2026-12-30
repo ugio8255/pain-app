@@ -1,7 +1,7 @@
 {
-  "name": "Pain maison",
-  "short_name": "Pain maison",
-  "description": "Planificateur de pain maison : calculateur, planning et levain madre.",
+  "name": "Calculateur pain",
+  "short_name": "Calculateur pain",
+  "description": "Calculateur de pain : farines, levain, levure, hydratation et proportions.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",

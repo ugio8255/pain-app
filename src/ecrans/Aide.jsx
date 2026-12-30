@@ -1,7 +1,6 @@
 import { calculer, temperatureEau } from '../lib/calcul.js'
 import { DOSES_POINTAGE, POINTAGE_LEVAIN, POINTAGE_LEVURE } from '../lib/reperes.js'
 import { CONFIANCE, SOURCES, VALEURS } from '../lib/sources.js'
-import { calibrer, CREATIONS, INGREDIENTS, pourcentages } from '../lib/creations.js'
 import { defauts } from '../etat.js'
 import { fmtG, fmtN, fmtPct, fmtPlage } from '../lib/format.js'
 
@@ -67,23 +66,6 @@ export default function Aide() {
         <p>Elle dépend du poids de pâte de chaque pièce et de sa forme, pas du poids de farine. Une baguette fine cuit deux fois plus vite qu'une miche.</p>
         <p className="exemple">1 000 g de pâte en une boule se lisent sur la ligne « miche 1 kg ». Divisée en deux, chaque pièce de 500 g suit la ligne « boule 500 g ».</p>
         <p>Une sonde au centre du pain est le contrôle le plus fiable : 96 à 98 °C, ou 93 à 95 °C pour un pain de mie.</p>
-      </Rubrique>
-
-      <Rubrique titre="Créations et moules" valeurs="creations">
-        <p>Le volume intérieur du moule, multiplié par le coefficient de remplissage, donne le poids de pâte. Ce poids est ensuite réparti selon la formule, au gramme près.</p>
-        <p className="exemple">Un moule de 25 × 10 × 10 cm contient 2,5 litres. À 370 g/L : 2,5 × 370 = 925 g de pâte.</p>
-        <p>Le coefficient de remplissage est le poids de pâte à mettre par litre de moule. Trop bas, le pain ne monte pas jusqu'au bord. Trop haut, il déborde ou reste serré.</p>
-        <p>Les sources divergent, car le gonflement dépend de la farine, de la fermentation, du couvercle et de la mie voulue, légère ou serrée.</p>
-        <p>Après un essai, la hauteur obtenue permet de corriger : coefficient × hauteur du moule ÷ hauteur obtenue. Cela suppose un pain qui gonfle dans la même proportion la fois suivante.</p>
-        <p className="exemple">Moule de 10 cm rempli à 300 g/L, pain de 9 cm : 300 × 10 ÷ 9 = {fmtN(calibrer(300, 10, 9))} g/L.</p>
-        {Object.entries(CREATIONS).map(([id, c]) => (
-          <div key={id}>
-            <h3>{c.nom}, {c.detail}{c.provisoire && <> <span className="confiance estimation">Provisoire</span></>}</h3>
-            <p>{Object.entries(pourcentages(id)).map(([k, p]) => `${INGREDIENTS[k].toLowerCase()} ${fmtPct(Math.round(p * 10) / 10)} %`).join(', ')}.</p>
-            <p className="aide">Source : {c.sources.map((s) => <a key={s} href={SOURCES[s].url} target="_blank" rel="noreferrer">{SOURCES[s].nom}</a>)}</p>
-          </div>
-        ))}
-        <p className="aide">Pourcentages sur la farine totale. La farine du levain n'est pas comprise dans la ligne « farine ».</p>
       </Rubrique>
 
       <Rubrique titre="Levain madre" valeurs="madre">
