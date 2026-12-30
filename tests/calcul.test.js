@@ -1,17 +1,21 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { AGENTS, ajusterBase, calculer, decomposerLevain, FARINES, pctDepuisGrammes, reglageCuisson } from '../src/lib/calcul.js'
-import { CONTROLE, CUISSONS, FORMES } from '../src/lib/reperes.js'
+import { CUISSONS, FORMES } from '../src/lib/reperes.js'
 import { CONFIANCE, SOURCES, VALEURS } from '../src/lib/sources.js'
 import { construirePlanning, froidSansNuit } from '../src/lib/planning.js'
 import { nourrirPourObtenir } from '../src/lib/madre.js'
 import { fmtDuree, lireNombre } from '../src/lib/format.js'
-import { controle, defauts, exemple, fusionner, migrerV1, reparer } from '../src/etat.js'
+import { defauts, exemple, fusionner, migrerV1, reparer } from '../src/etat.js'
 
 const proche = (a, b, tol = 0.01) => assert.ok(Math.abs(a - b) < tol, `${a} ≠ ${b}`)
 const un = (x) => Math.round(x * 10) / 10
-const base = controle()
 const std = defauts()
+// Cas chiffré : 500 g de farine, 320 g d'eau, 160 g de levain à 100 %, 10 g de sel.
+const base = {
+  ...std, poidsFarine: 580, hydratation: (400 / 580) * 100, sel: (10 / 580) * 100,
+  doses: { ...std.doses, liquide: (160 / 580) * 100 },
+}
 const somme = (r) => r.peser.farine + r.peser.eau + r.peser.agent + r.peser.sel
 const cuisson = { t1: 240, m1: 20, t2: 220, m2: 20, prechauffage: 45, ressuage: 60 }
 const plan = (extra = {}, recette = base) => construirePlanning({
@@ -19,7 +23,7 @@ const plan = (extra = {}, recette = base) => construirePlanning({
   froidH: 12, rafraichi: 'court', cuisson, ...extra,
 })
 
-test('pain de contrôle : 500 g farine, 320 g eau, 160 g levain liquide, 10 g sel', () => {
+test('cas chiffré : 500 g farine, 320 g eau, 160 g levain liquide, 10 g sel', () => {
   const r = calculer(base)
   proche(r.peser.farine, 500); proche(r.peser.eau, 320); proche(r.peser.agent, 160); proche(r.peser.sel, 10)
   proche(r.farineTotale, 580); proche(r.eauTotale, 400); proche(r.total, 990)
@@ -95,7 +99,7 @@ test('température d’eau : trois facteurs, levain selon son poids, bornes', ()
   const r = calculer(robot)
   proche(r.base, 65); proche(r.tEau, 65 - 41); proche(r.tPateObtenue, 24)
   proche(calculer({ ...robot, tPate: 25 }).base, 68)
-  // Pain de contrôle : 80 g de farine et 80 g d'eau de levain face à 320 g d'eau.
+  // 80 g de farine et 80 g d'eau de levain face à 320 g d'eau.
   const l = calculer(base)
   const k = (80 * 1.8 + 80 * 4.18) / (320 * 4.18)
   proche(l.poidsLevain, k); proche(l.tEau, 70 - 41 + k * (70 / 3 - 21)); proche(l.tPateObtenue, 24)

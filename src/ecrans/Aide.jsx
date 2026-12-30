@@ -1,10 +1,10 @@
 import { calculer, temperatureEau } from '../lib/calcul.js'
-import { CONTROLE, DOSES_POINTAGE, POINTAGE_LEVAIN, POINTAGE_LEVURE } from '../lib/reperes.js'
+import { DOSES_POINTAGE, POINTAGE_LEVAIN, POINTAGE_LEVURE } from '../lib/reperes.js'
 import { CONFIANCE, SOURCES, VALEURS } from '../lib/sources.js'
-import { controle } from '../etat.js'
+import { defauts } from '../etat.js'
 import { fmtG, fmtN, fmtPct, fmtPlage } from '../lib/format.js'
 
-const recette = controle()
+const recette = defauts()
 const ex = calculer(recette)
 const eau = temperatureEau({ ...recette, agent: 'fraiche', petrissage: 'robot', bases: { robot: 65 }, tPate: 24, tPiece: 21, tFarine: 20, tLevain: 21 })
 
@@ -24,7 +24,7 @@ export default function Aide() {
       <Rubrique titre="Pourcentage du boulanger et levain" valeurs="pourcentage">
         <p>La farine totale vaut toujours 100 %. Chaque ingrédient se compare à elle. Le levain contient de la farine et de l'eau : on les compte avec le reste.</p>
         <p className="exemple">
-          Pain de contrôle : {CONTROLE.farine} g de farine, {CONTROLE.eau} g d'eau, {CONTROLE.levain} g de levain liquide, {CONTROLE.sel} g de sel.
+          {fmtG(ex.peser.farine)} g de farine, {fmtG(ex.peser.eau)} g d'eau, {fmtG(ex.peser.agent)} g de levain liquide, {fmtG(ex.peser.sel)} g de sel.
           Le levain apporte {fmtG(ex.farineLevain)} g de farine et {fmtG(ex.eauLevain)} g d'eau. Farine totale {fmtG(ex.farineTotale)} g,
           levain {fmtPct(Math.round(ex.pct.agent * 10) / 10)} %, sel {fmtPct(Math.round(ex.pct.sel * 10) / 10)} %.
         </p>
@@ -33,7 +33,7 @@ export default function Aide() {
 
       <Rubrique titre="Hydratation réelle" valeurs="hydratation">
         <p>C'est toute l'eau divisée par toute la farine, levain compris.</p>
-        <p className="exemple">{CONTROLE.eau} + {fmtG(ex.eauLevain)} = {fmtG(ex.eauTotale)} g d'eau, pour {fmtG(ex.farineTotale)} g de farine : {fmtPct(ex.hydratationReelle)} %.</p>
+        <p className="exemple">{fmtG(ex.peser.eau)} + {fmtG(ex.eauLevain)} = {fmtG(ex.eauTotale)} g d'eau, pour {fmtG(ex.farineTotale)} g de farine : {fmtPct(ex.hydratationReelle)} %.</p>
         <p>Le type T (T55, T65, T150) mesure le raffinage, par le taux de cendres. Il ne dit rien de la force.</p>
         <p>Le W mesure la tenue du gluten : plus il est haut, mieux la pâte supporte l'eau et les longues pousses. Il est rarement écrit sur le paquet, et ne suffit pas à calculer une hydratation exacte.</p>
       </Rubrique>
@@ -42,7 +42,7 @@ export default function Aide() {
         <p>La température de la pâte règle la vitesse de fermentation. L'eau est l'ingrédient le plus facile à chauffer ou refroidir : on s'en sert pour viser 24 °C en fin de pétrissage. Pétrir chauffe aussi la pâte, d'où une base plus basse en machine.</p>
         <p className="exemple">À la levure, au robot : base {fmtPct(eau.base)} − pièce 21 − farine 20 = eau à {fmtN(eau.tEau)} °C.</p>
         <p>Le levain compte aussi, selon son poids. S'il est plus froid que la pâte visée, l'eau doit être un peu plus chaude pour compenser.</p>
-        <p className="exemple">Pain de contrôle : {CONTROLE.levain} g de levain face à {CONTROLE.eau} g d'eau ajoutée comptent pour {fmtPct(ex.poidsLevain)}. Base {fmtPct(ex.base)} − pièce 21 − farine 20 − {fmtPct(ex.poidsLevain)} × levain 21 = eau à {fmtN(ex.tEau)} °C.</p>
+        <p className="exemple">{fmtG(ex.peser.agent)} g de levain face à {fmtG(ex.peser.eau)} g d'eau ajoutée comptent pour {fmtPct(ex.poidsLevain)}. Base {fmtPct(ex.base)} − pièce 21 − farine 20 − {fmtPct(ex.poidsLevain)} × levain 21 = eau à {fmtN(ex.tEau)} °C.</p>
         <p>Si la pâte sort à 22 °C au lieu de 24, augmenter la base de 3 × 2 = 6.</p>
       </Rubrique>
 
@@ -64,7 +64,7 @@ export default function Aide() {
 
       <Rubrique titre="Cuisson" valeurs="cuisson">
         <p>Elle dépend du poids de pâte de chaque pièce et de sa forme, pas du poids de farine. Une baguette fine cuit deux fois plus vite qu'une miche.</p>
-        <p className="exemple">{CONTROLE.pate} g de pâte en une boule se lit sur la ligne « miche 1 kg ». Divisée en deux, chaque pièce de {CONTROLE.pate / 2} g suit la ligne « boule 500 g ».</p>
+        <p className="exemple">1 000 g de pâte en une boule se lisent sur la ligne « miche 1 kg ». Divisée en deux, chaque pièce de 500 g suit la ligne « boule 500 g ».</p>
         <p>Une sonde au centre du pain est le contrôle le plus fiable : 96 à 98 °C, ou 93 à 95 °C pour un pain de mie.</p>
       </Rubrique>
 

@@ -41,7 +41,7 @@ export const VALEURS = {
     v('Baguette, pain blanc', '62 à 68 %', 'varie', ['manoirEau', 'fboul'], 'F-Boulangerie : 60-65 %, et 68-74 % pour la tradition.'),
     v('Campagne T65', '65 à 72 %', 'varie', ['manoirEau', 'fboul', 'loafmath'], 'F-Boulangerie : 68-74 % ; LoafMath : 72-78 %.'),
     v('Pain au levain', '70 à 80 %', 'varie', ['manoirEau']),
-    v('Départ T65 au levain', '68 à 70 %', 'estimation', [], 'Calé sur le pain de contrôle, à 69 %.'),
+    v('Départ T65 au levain', '68 à 70 %', 'estimation', [], 'Point de départ prudent, sous la fourchette du pain au levain. À ajuster selon la farine.'),
     v('Farine T110 à T150', '10 à 15 % d’eau en plus', 'varie', ['fond', 'manoirEau'], 'Le Manoir parle de 5 à 10 points de plus, dès la T80. L’application multiplie l’eau par 1,10 à 1,15, ce qui revient presque au même.'),
     v('Farine forte au-delà de 75 %', 'W 250 ou plus', 'estimation', ['fond', 'bakerpedia'], 'Les seuils W 150 et W 250 viennent d’un classement des blés, pas des farines en sachet.'),
     v('W proposé pour chaque farine', '160 à 350', 'estimation', [], 'Simple valeur de départ : mettre celle du paquet ou du meunier si elle est connue.'),

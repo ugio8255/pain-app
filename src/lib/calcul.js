@@ -42,18 +42,6 @@ export const decomposerLevain = (poids, hydratation) => {
   return { farine, eau: poids - farine }
 }
 
-/** Traduit des poids pesés en pourcentages de la farine totale. */
-export function depuisPesees({ farine, eau, levain, hydratationLevain, sel }) {
-  const l = decomposerLevain(levain, hydratationLevain)
-  const total = farine + l.farine
-  return {
-    farineTotale: total,
-    hydratation: ((eau + l.eau) / total) * 100,
-    dose: (levain / total) * 100,
-    sel: (sel / total) * 100,
-  }
-}
-
 /** r : recette, voir defauts() dans etat.js. */
 export function calculer(r) {
   const agent = AGENTS[r.agent]

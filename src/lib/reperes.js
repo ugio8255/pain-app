@@ -69,6 +69,3 @@ export const CUISSONS = {
   ],
 }
 export const PIECE_MAX = 1000
-
-// Pain de contrôle : vérifie le calcul dans les tests et sert d'exemple dans l'Aide.
-export const CONTROLE = { farine: 500, eau: 320, levain: 160, sel: 10, pate: 990 }

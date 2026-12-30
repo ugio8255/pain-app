@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { AGENTS, FARINES, HYDRA, PETRISSAGES, POIDS, depuisPesees, reglageCuisson } from './lib/calcul.js'
-import { CONTROLE, CUISSONS, FORMES, PAINS, PATE, SEL } from './lib/reperes.js'
+import { AGENTS, FARINES, HYDRA, PETRISSAGES, POIDS, reglageCuisson } from './lib/calcul.js'
+import { CUISSONS, FORMES, PAINS, PATE, SEL } from './lib/reperes.js'
 import { versChamp } from './lib/format.js'
 
 const CLE = 'pain-maison-v2'
@@ -26,16 +26,6 @@ export const defauts = () => ({
   bases: Object.fromEntries(Object.entries(PETRISSAGES).map(([id, p]) => [id, p.base])),
   forme: 'boule', pieces: 1,
 })
-
-/** Recette du pain de contrôle, au gramme près. */
-export function controle() {
-  const p = depuisPesees({ ...CONTROLE, hydratationLevain: AGENTS.liquide.hydratation })
-  const d = defauts()
-  return {
-    ...d, poidsFarine: p.farineTotale, poidsPate: CONTROLE.pate,
-    hydratation: p.hydratation, sel: p.sel, doses: { ...d.doses, liquide: p.dose },
-  }
-}
 
 export const exemple = () => ({
   onglet: 'calcul',
