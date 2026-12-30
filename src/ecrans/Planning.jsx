@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AGENTS } from '../lib/calcul.js'
 import { construirePlanning, FROID_MAX, FROID_MIN, froidSansNuit } from '../lib/planning.js'
+import { FROID } from '../lib/reperes.js'
 import { fmtDuree, fmtHeure, fmtJour, versChamp } from '../lib/format.js'
 import { Avis, Choix, Nombre } from '../champs.jsx'
 
@@ -50,7 +51,7 @@ export default function Planning({ recette, res, planning: p, modifier }) {
         </div>
         <Choix legende="Organisation" options={MODES} valeur={p.mode} onChange={(mode) => maj({ mode })} />
         {p.mode === 'veille' && (
-          <Nombre label="Apprêt au froid" unite="h" valeur={p.froidH} min={FROID_MIN} max={FROID_MAX} pas={0.5} onChange={(froidH) => maj({ froidH })} />
+          <Nombre label="Apprêt au froid" unite="h" valeur={p.froidH} min={FROID_MIN} max={FROID_MAX} pas={0.5} onChange={(froidH) => maj({ froidH })} aide={`Repère : ${FROID[0]} à ${FROID[1]} h à 4-6 °C`} />
         )}
         {AGENTS[recette.agent].levain && (
           <Choix legende="Rafraîchi du levain" options={RAFRAICHI} valeur={p.rafraichi[p.mode]}
@@ -80,6 +81,7 @@ export default function Planning({ recette, res, planning: p, modifier }) {
 
       <section>
         <h2>Déroulé</h2>
+        <p className="aide">Horaires indicatifs, calés à l'intérieur des fourchettes. L'état de la pâte prime sur l'heure.</p>
         <ol className="deroule">
           {etapes.map((e) => {
             const j = fmtJour(e.debut)
@@ -107,12 +109,13 @@ export default function Planning({ recette, res, planning: p, modifier }) {
       </section>
 
       <section>
-        <h2>Cuisson en deux temps</h2>
+        <h2>Cuisson</h2>
+        <p className="aide">Repères selon le poids et la forme : voir le calculateur. Mettre 0 min au 2e temps pour cuire à une seule température.</p>
         <div className="grille">
           <Nombre label="1er temps" unite="°C" valeur={p.cuisson.t1} min={150} max={300} pas={5} onChange={(t1) => majCuisson({ t1 })} />
           <Nombre label="Durée du 1er" unite="min" valeur={p.cuisson.m1} min={5} max={90} pas={5} onChange={(m1) => majCuisson({ m1 })} />
           <Nombre label="2e temps" unite="°C" valeur={p.cuisson.t2} min={150} max={300} pas={5} onChange={(t2) => majCuisson({ t2 })} />
-          <Nombre label="Durée du 2e" unite="min" valeur={p.cuisson.m2} min={5} max={90} pas={5} onChange={(m2) => majCuisson({ m2 })} />
+          <Nombre label="Durée du 2e" unite="min" valeur={p.cuisson.m2} min={0} max={90} pas={5} onChange={(m2) => majCuisson({ m2 })} />
           <Nombre label="Préchauffage" unite="min" valeur={p.cuisson.prechauffage} min={10} max={90} pas={5} onChange={(prechauffage) => majCuisson({ prechauffage })} />
           <Nombre label="Ressuage" unite="min" valeur={p.cuisson.ressuage} min={0} max={240} pas={15} onChange={(ressuage) => majCuisson({ ressuage })} />
         </div>

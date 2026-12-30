@@ -70,10 +70,10 @@ select, input[type='date'], input[type='datetime-local'], .nombre {
 select, input[type='date'], input[type='datetime-local'] { padding: 0 12px; }
 .nombre { display: flex; overflow: hidden; }
 .nombre:focus-within { outline: 3px solid var(--bleu); outline-offset: 1px; }
-.nombre button { flex: 0 0 44px; border: 0; padding: 0; background: var(--bleu-pale); font-size: 1.3rem; touch-action: manipulation; }
+.nombre button { flex: 0 0 40px; border: 0; padding: 0; background: var(--bleu-pale); font-size: 1.3rem; touch-action: manipulation; }
 .nombre button:disabled { opacity: .4; }
 .saisie { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 3px; }
-.saisie input { width: 100%; min-width: 0; height: 100%; border: 0; padding: 0; background: none; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; outline: none; flex: 1.5; }
+.saisie input { width: 100%; min-width: 0; height: 100%; border: 0; padding: 0; background: none; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; outline: none; flex: 2; }
 .unite { flex: 1; font-size: .8125rem; color: var(--doux); }
 
 .choix { border: 0; min-width: 0; }
@@ -133,10 +133,10 @@ tfoot tr > * { border-top: 2px solid var(--encre); font-weight: 700; padding-bot
 .definitions dd:last-child { margin-bottom: 0; }
 
 nav {
-  position: fixed; inset: auto 0 0; display: grid; grid-template-columns: repeat(3, 1fr);
+  position: fixed; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, 1fr);
   background: var(--carte); border-top: 1px solid var(--trait); padding-bottom: env(safe-area-inset-bottom);
 }
-nav button { min-height: 60px; border: 0; border-top: 4px solid transparent; background: none; color: var(--doux); font-size: .9375rem; padding: 0 4px; cursor: pointer; }
+nav button { min-height: 60px; border: 0; border-top: 4px solid transparent; background: none; color: var(--doux); font-size: .875rem; line-height: 1.2; padding: 0 2px; cursor: pointer; }
 nav [aria-current] { border-top-color: var(--bleu); color: var(--bleu); font-weight: 700; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-width: 349px) { .grille { grid-template-columns: minmax(0, 1fr); } }
@@ -147,3 +147,18 @@ nav [aria-current] { border-top-color: var(--bleu); color: var(--bleu); font-wei
 .rapides { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .rapides button { min-height: 44px; padding: 0 2px; border: 1px solid var(--doux); border-radius: 8px; background: var(--carte); white-space: nowrap; cursor: pointer; }
 .rapides [aria-pressed='true'] { background: var(--bleu); border-color: var(--bleu); color: var(--sur-bleu); font-weight: 600; }
+
+.lien + .lien { margin-top: -12px; }
+.bouton:disabled { background: var(--bleu-pale); color: var(--encre); cursor: default; }
+summary { min-height: 44px; display: list-item; padding: 10px 0; color: var(--bleu); font-weight: 600; cursor: pointer; }
+.contenu { display: grid; gap: 12px; }
+.repere { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--trait); }
+.exemple { background: var(--bleu-pale); border-radius: 8px; padding: 10px 12px; }
+a { color: var(--bleu); }
+caption { text-align: left; font-size: .875rem; color: var(--doux); padding-bottom: 10px; }
+.valeurs { list-style: none; margin: 0; padding: 0; }
+.valeurs li { padding: 12px 0; border-top: 1px solid var(--trait); display: grid; gap: 3px; overflow-wrap: anywhere; }
+.confiance { display: inline-block; font-size: .8125rem; border-radius: 6px; padding: 1px 7px; background: var(--bleu-pale); }
+.confiance.varie { background: var(--attention-fond); color: var(--attention); }
+.confiance.estimation { background: var(--danger-fond); color: var(--danger); }
+.version { text-align: center; font-size: .8125rem; color: var(--doux); }

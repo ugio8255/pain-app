@@ -14,6 +14,10 @@ export function fmtDuree(min) {
   return reste ? `${h} h ${String(reste).padStart(2, '0')}` : `${h} h`
 }
 
+/** Fourchettes : « 68-72 », « 6 h - 7 h ». Une seule valeur si les bornes sont égales. */
+export const fmtPlage = ([a, b]) => (n2.format(a) === n2.format(b) ? n2.format(a) : `${n2.format(a)}-${n2.format(b)}`)
+export const fmtFourchette = ([a, b]) => (a === b ? fmtDuree(a) : `${fmtDuree(a)} - ${fmtDuree(b)}`)
+
 const p2 = (n) => String(n).padStart(2, '0')
 export const fmtHeure = (d) => `${p2(d.getHours())}:${p2(d.getMinutes())}`
 

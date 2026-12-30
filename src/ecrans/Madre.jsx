@@ -30,8 +30,10 @@ function Creation({ m, maj }) {
   }
   return (
     <section>
-      <h2>Créer son levain en 14 jours</h2>
-      <p>Farine de force (W 280 et plus) et eau peu chlorée. Compter parfois une semaine de plus.</p>
+      <h2>Créer son levain</h2>
+      <p>Une à deux semaines au minimum, souvent plus. Farine de force et eau peu chlorée.</p>
+      <p>Il est prêt quand il double en 3 à 4 h à 26-28 °C, plusieurs fois de suite, avec une odeur de yaourt et pas de vinaigre.</p>
+      <p className="aide">Les jours ci-dessous sont une trame indicative : le levain décide, pas le calendrier.</p>
       <div className="champ">
         <label htmlFor="debut">Date du jour 1</label>
         <input id="debut" type="date" value={m.debut} onChange={(e) => maj({ debut: e.target.value })} />
@@ -63,22 +65,32 @@ function Entretien() {
         <h2>Au réfrigérateur</h2>
         <p>Pour une ou deux fournées par semaine.</p>
         <ol className="liste">
-          <li>Rafraîchir une fois par semaine en 1:1:0,5.</li>
-          <li>Laisser 1 h à température ambiante, puis ranger à 4 °C en bocal couvert.</li>
+          <li>Rafraîchir au moins une fois par semaine en 1:1:0,5 (hydratation de 45 à 50 %).</li>
+          <li>Laisser environ 1 h à température ambiante, puis ranger à 4 °C en bocal couvert.</li>
           <li>Avant de panifier, faire deux ou trois rafraîchis rapprochés à 26–28 °C, jusqu'à ce qu'il double en 3 à 4 h.</li>
         </ol>
       </section>
       <section>
         <h2>À température ambiante</h2>
-        <p>Pour une panification presque quotidienne : deux rafraîchis par jour, vers 18–20 °C entre les deux.</p>
+        <p>Pour une panification presque quotidienne : deux rafraîchis par jour.</p>
+      </section>
+      <section>
+        <h2>Bain de rafraîchissement</h2>
+        <p>Seulement quand le madre est trop acide, pas à chaque fois.</p>
+        <ol className="liste">
+          <li>Retirer la croûte et couper le cœur en tranches.</li>
+          <li>Tremper 10 à 30 min dans de l'eau tiède, avec 1,5 à 2 g de sucre par litre. Luca Montersino : 10 min à 32 °C ; d'autres montent jusqu'à environ 38 °C.</li>
+          <li>Égoutter et presser.</li>
+          <li>Nourrir aussitôt en 1:1:0,5.</li>
+        </ol>
       </section>
       <section>
         <h2>Reconnaître et corriger</h2>
         <dl className="definitions">
           <dt>Trop acide</dt>
-          <dd>Odeur piquante, pâte collante et grisâtre. Couper en tranches, baigner 15 à 20 min dans de l'eau à 20 °C avec 2 g de sucre par litre, essorer, puis rafraîchir.</dd>
+          <dd>Odeur de vinaigre, pâte collante et grisâtre. Faire un bain, puis rafraîchir.</dd>
           <dt>Trop faible</dt>
-          <dd>Il double en plus de 5 h. Rafraîchir deux ou trois fois de suite à 28 °C.</dd>
+          <dd>Il met plus de 4 h à doubler vers 26-28 °C. Rafraîchir deux ou trois fois de suite à 28 °C.</dd>
           <dt>En forme</dt>
           <dd>Pâte blanche, alvéoles allongées, odeur douce, goût à peine acidulé.</dd>
           <dt>Croûte sèche</dt>

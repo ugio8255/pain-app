@@ -1,3 +1,4 @@
+import { execSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
@@ -32,5 +33,23 @@ function serviceWorker() {
   }
 }
 
+// Marqueur de version, visible dans l'app et dans le HTML servi.
+function version() {
+  const { version: v } = JSON.parse(readFileSync('package.json', 'utf8'))
+  let commit = process.env.GITHUB_SHA
+  try {
+    commit ??= execSync('git rev-parse HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString()
+  } catch { /* hors dépôt git */ }
+  return commit ? `${v} (${commit.slice(0, 7)})` : v
+}
+const VERSION = version()
+const balise = {
+  name: 'marqueur-version',
+  transformIndexHtml: () => [{ tag: 'meta', attrs: { name: 'version', content: VERSION }, injectTo: 'head' }],
+}
+
 // Chemins relatifs : l'app fonctionne aussi sous /pain-app/ (GitHub Pages).
-export default defineConfig({ base: './', plugins: [react(), serviceWorker()] })
+export default defineConfig({ base: './',
+  define: { __APP_VERSION__: JSON.stringify(VERSION) },
+  plugins: [react(), balise, serviceWorker()],
+})

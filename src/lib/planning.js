@@ -1,5 +1,6 @@
 import { AGENTS, FARINES, arrondi5, facteurTemp } from './calcul.js'
-import { fmtG, fmtHeure } from './format.js'
+import { fmtFourchette, fmtG, fmtHeure, fmtPlage } from './format.js'
+import { FORMES, FROID } from './reperes.js'
 
 const MIN = 60000
 export const FROID_MIN = 8
@@ -23,6 +24,7 @@ export function construirePlanning({ recette, res, mode, pret, froidH, rafraichi
   const agent = AGENTS[recette.agent]
   const gluten = Boolean(FARINES[recette.farine].w)
   const { peser, temps, tEau } = res
+  const moule = !gluten || Boolean(FORMES[recette.forme].moule)
   const suite = [] // étapes enchaînées, dans l'ordre
   const eau = `${fmtG(peser.eau)} g d'eau à ${Math.round(tEau)} °C`
 
@@ -34,7 +36,7 @@ export function construirePlanning({ recette, res, mode, pret, froidH, rafraichi
     suite.push({
       id: 'levain', titre: 'Rafraîchir le levain',
       duree: arrondi5(duree * facteurTemp(recette.tPiece, 25)),
-      texte: `${l} g de levain + ${f} g de farine + ${e} g d'eau. Prêt quand il a au moins doublé ; il en restera environ ${RESTE_LEVAIN} g à garder.`,
+      texte: `${l} g de levain + ${f} g de farine + ${e} g d'eau. Durée estimée : il est prêt quand il a au moins doublé. Il en restera environ ${RESTE_LEVAIN} g à garder.`,
     })
   }
   if (gluten) {
@@ -52,21 +54,22 @@ export function construirePlanning({ recette, res, mode, pret, froidH, rafraichi
       texte: `${fmtG(peser.farine)} g de farine, ${eau}, ${fmtG(peser.agent)} g de ${agent.nom.toLowerCase()} et ${fmtG(peser.sel)} g de sel. Mélanger sans pétrir longtemps.`,
     })
   }
-  suite.push({ id: 'pointage', titre: 'Pointage', duree: temps.pointage })
+  suite.push({ id: 'pointage', titre: 'Pointage', duree: temps.plan.pointage })
   suite.push({
     id: 'faconnage', titre: gluten ? 'Préformer, détendre, façonner' : 'Mettre en moule', duree: gluten ? 30 : 10,
-    texte: gluten ? 'Bouler, 20 min de repos sous un torchon, puis façonner et déposer en banneton.' : 'Verser dans un moule graissé et lisser la surface avec une main mouillée.',
+    texte: gluten ? `Bouler, 20 min de repos sous un torchon, puis façonner et déposer en ${moule ? 'moule graissé' : 'banneton'}.` : 'Verser dans un moule graissé et lisser la surface avec une main mouillée.',
   })
   suite.push(mode === 'veille'
-    ? { id: 'appret', titre: 'Apprêt au réfrigérateur', duree: Math.round(froidH * 60), froid: true, texte: 'À 4 °C, bien couvert. La pâte passe directement du froid au four.' }
-    : { id: 'appret', titre: 'Apprêt à température ambiante', duree: temps.appret, texte: 'Prêt quand l’empreinte du doigt revient lentement, sans disparaître tout à fait.' })
+    ? { id: 'appret', titre: 'Apprêt au réfrigérateur', duree: Math.round(froidH * 60), froid: true, texte: 'À 4-6 °C, bien couvert. La pâte passe directement du froid au four.' }
+    : { id: 'appret', titre: 'Apprêt à température ambiante', duree: temps.plan.appret, texte: `Fourchette : ${fmtFourchette(temps.appret)}. Prêt quand l’empreinte du doigt revient lentement, sans disparaître tout à fait.` })
+  const fini = ` Cuit à ${fmtPlage(res.cuisson.coeur)} °C à cœur : commencer à contrôler 5 à 10 min avant la fin.`
   suite.push({
     id: 'cuisson1', titre: `Enfourner à ${cuisson.t1} °C`, duree: cuisson.m1,
-    texte: `${gluten ? 'Grigner, puis enfourner' : 'Enfourner'} avec de la buée (cocotte fermée ou lèchefrite d'eau chaude).`,
+    texte: `${moule ? 'Enfourner' : 'Grigner, puis enfourner'} avec de la buée (cocotte fermée ou lèchefrite d'eau chaude).${cuisson.m2 ? '' : fini}`,
   })
-  suite.push({
+  if (cuisson.m2) suite.push({
     id: 'cuisson2', titre: `Baisser à ${cuisson.t2} °C`, duree: cuisson.m2,
-    texte: 'Retirer la buée ou le couvercle. Cuit quand le dessous sonne creux (96 à 98 °C à cœur).',
+    texte: `Retirer la buée ou le couvercle.${fini}`,
   })
   suite.push({ id: 'ressuage', titre: 'Sortir du four, ressuage', duree: cuisson.ressuage, texte: 'Laisser refroidir sur une grille avant de trancher.' })
 
@@ -78,7 +81,8 @@ export function construirePlanning({ recette, res, mode, pret, froidH, rafraichi
   }
 
   const pointage = suite.find((e) => e.id === 'pointage')
-  pointage.texte = 'Laisser lever couvert, jusqu’à +50 à 75 % de volume.'
+  pointage.texte = `Fourchette : ${fmtFourchette(temps.pointage)} à ${Math.round(temps.t)} °C. Laisser lever couvert, jusqu'à ${agent.levain ? '+40 à 50 % de volume' : 'doublement'}.`
+  if (mode === 'veille') pointage.texte += ' Arrêter un peu avant : la pâte lève encore au froid.'
   if (gluten && pointage.duree >= 120) {
     const rabats = [30, 60, 90].map((m) => fmtHeure(new Date(pointage.debut.getTime() + m * MIN)))
     pointage.texte += ` Rabats à ${rabats.join(', ')}.`
@@ -95,10 +99,10 @@ export function construirePlanning({ recette, res, mode, pret, froidH, rafraichi
   return etapes
 }
 
-/** Durée au froid la plus proche de l'actuelle qui évite toute étape entre 23 h et 6 h. */
+/** Durée au froid conseillée la plus proche de l'actuelle qui évite toute étape entre 23 h et 6 h. */
 export function froidSansNuit(params) {
   let choix = null
-  for (let h = FROID_MIN; h <= FROID_MAX; h += 0.5) {
+  for (let h = FROID[0]; h <= FROID[1]; h += 0.5) {
     if (construirePlanning({ ...params, froidH: h }).some((e) => e.nuit)) continue
     if (choix === null || Math.abs(h - params.froidH) < Math.abs(choix - params.froidH)) choix = h
   }

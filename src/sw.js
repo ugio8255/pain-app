@@ -1,5 +1,5 @@
 // Modèle du service worker, complété au build par vite.config.js.
-// Tout est gardé hors ligne ; une nouvelle version s'affiche à l'ouverture suivante.
+// Tout est gardé hors ligne ; une nouvelle version recharge la page une fois installée.
 const PREFIXE = 'pain-maison-'
 const CACHE = PREFIXE + '__VERSION__'
 const FICHIERS = __FICHIERS__

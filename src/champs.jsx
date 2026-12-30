@@ -1,7 +1,9 @@
 import { useId, useState } from 'react'
 import { lireNombre } from './lib/format.js'
 
-const affiche = (n) => String(Math.round(n * 100) / 100).replace('.', ',')
+// Une décimale à partir de 10, deux en dessous : tient dans les petits champs.
+const arrondir = (n) => { const k = n >= 10 ? 10 : 100; return Math.round(n * k) / k }
+const affiche = (n) => String(arrondir(n)).replace('.', ',')
 
 /** Champ numérique : virgule acceptée, valeur bornée à la sortie du champ. */
 export function Nombre({ label, unite, valeur, onChange, min, max, pas = 1, aide }) {
@@ -20,7 +22,7 @@ export function Nombre({ label, unite, valeur, onChange, min, max, pas = 1, aide
   }
   const bouger = (sens) => {
     setBrouillon(null)
-    onChange(borner(Math.round((valeur + sens * pas) * 100) / 100))
+    onChange(borner(Math.round((arrondir(valeur) + sens * pas) * 100) / 100))
   }
   return (
     <div className="champ">
