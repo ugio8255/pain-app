@@ -6,7 +6,7 @@ import { fmtG, fmtN, fmtPct, fmtPlage } from '../lib/format.js'
 
 const recette = controle()
 const ex = calculer(recette)
-const eau = temperatureEau({ ...recette, agent: 'fraiche', petrissage: 'robot', bases: { robot: 65 }, tPate: 24, tPiece: 21, tFarine: 20 })
+const eau = temperatureEau({ ...recette, agent: 'fraiche', petrissage: 'robot', bases: { robot: 65 }, tPate: 24, tPiece: 21, tFarine: 20, tLevain: 21 })
 
 export default function Aide() {
   return (
@@ -41,7 +41,8 @@ export default function Aide() {
       <Rubrique titre="Température de l'eau" valeurs="eau">
         <p>La température de la pâte règle la vitesse de fermentation. L'eau est l'ingrédient le plus facile à chauffer ou refroidir : on s'en sert pour viser 24 °C en fin de pétrissage. Pétrir chauffe aussi la pâte, d'où une base plus basse en machine.</p>
         <p className="exemple">À la levure, au robot : base {fmtPct(eau.base)} − pièce 21 − farine 20 = eau à {fmtN(eau.tEau)} °C.</p>
-        <p>Avec du levain, sa température compte aussi : on passe de trois facteurs à quatre, et la base augmente d'autant.</p>
+        <p>Le levain compte aussi, selon son poids. S'il est plus froid que la pâte visée, l'eau doit être un peu plus chaude pour compenser.</p>
+        <p className="exemple">Pain du {CONTROLE.date} : {CONTROLE.levain} g de levain face à {CONTROLE.eau} g d'eau ajoutée comptent pour {fmtPct(ex.poidsLevain)}. Base {fmtPct(ex.base)} − pièce 21 − farine 20 − {fmtPct(ex.poidsLevain)} × levain 21 = eau à {fmtN(ex.tEau)} °C.</p>
         <p>Si la pâte sort à 22 °C au lieu de 24, augmenter la base de 3 × 2 = 6.</p>
       </Rubrique>
 

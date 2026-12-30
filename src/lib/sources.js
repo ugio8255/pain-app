@@ -52,8 +52,8 @@ export const VALEURS = {
     v('Base selon le pétrissage', '65 lent, 58 amélioré, 54 intensifié', 'varie', ['baytech', 'wiki'], 'Wikipédia : de 58 à 72.'),
     v('Base à la main', '70', 'estimation', ['wiki'], 'Valeur donnée pour un pétrissage lent, non mesurée à la main.'),
     v('Base machine, pain de mie', '53 pour une pâte à 23 °C', 'estimation', ['chefs']),
-    v('Quatrième facteur avec levain', '4 × (pâte visée − échauffement)', 'estimation', [], 'Aucune page relue ne traite le levain. La formule lui donne autant de poids qu’à l’eau et à la farine, alors qu’il pèse moins : l’eau conseillée peut être quelques degrés trop chaude. Mesurer la pâte, puis corriger la base.'),
-    v('Correction après mesure', '3 × l’écart', 'confirme', ['wiki'], 'Soit 4 × l’écart sur la base à quatre facteurs.'),
+    v('Part du levain', 'selon son poids', 'estimation', [], 'Aucune page relue ne traite le levain. Calcul physique : chaleur stockée par le levain (farine 1,8 et eau 4,18 J par gramme et par degré) comparée à celle de l’eau ajoutée.'),
+    v('Correction après mesure', '3 × l’écart', 'confirme', ['wiki']),
     v('Limites de l’eau', '2 à 40 °C', 'estimation', ['manoirLevure'], 'Marge de prudence : la levure meurt vers 45-50 °C.'),
   ],
   temps: [

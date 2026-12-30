@@ -170,8 +170,8 @@ function Temperatures({ r, res, maj, levain }) {
       <Choix legende="Pétrissage" options={liste(PETRISSAGES)} valeur={r.petrissage} onChange={(petrissage) => maj({ petrissage })} />
       <Nombre label="Température de base" unite="°C" valeur={base} min={35} max={85} onChange={majBase} aide={`Pour une pâte à 24 °C, sans levain. ${p.origine}`} />
       <p className="aide">
-        Calcul : base {fmtPct(res.base)}{levain ? ' (avec le levain, 4 facteurs)' : ''} − pièce {fmtPct(r.tPiece)} − farine {fmtPct(r.tFarine)}
-        {levain && ` − levain ${fmtPct(r.tLevain)}`} = {fmtPct(res.tEauIdeale)} °C.
+        Calcul : base {fmtPct(res.base)}{levain ? ' (levain compris)' : ''} − pièce {fmtPct(r.tPiece)} − farine {fmtPct(r.tFarine)}
+        {levain && ` − levain ${fmtPct(res.poidsLevain)} × ${fmtPct(r.tLevain)}`} = {fmtPct(res.tEauIdeale)} °C.
       </p>
       <details>
         <summary>Corriger la base après mesure</summary>

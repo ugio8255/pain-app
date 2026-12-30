@@ -79,7 +79,7 @@ export function calculer(r) {
     pct: { farine: 100, eau: r.hydratation, sel: r.sel, agent: dose, levure: doseLevure, total: pctTotal },
     hydratationReelle: r.hydratation,
     hydraConseil: conseilHydratation(r),
-    ...temperatureEau(r),
+    ...temperatureEau(r, levain, peser.eau),
     poidsPiece: total / r.pieces,
   }
   res.temps = estimerTemps(r)
@@ -113,20 +113,26 @@ export function conseilHydratation(r) {
   return { min, max, depart }
 }
 
+// Chaleurs massiques, J/(g·K) ; celle de la farine est approximative.
+const C_FARINE = 1.8
+const C_EAU = 4.18
+
 /**
- * Température de base. Trois facteurs (eau, pièce, farine), quatre avec levain.
+ * Température de base : trois facteurs (eau, pièce, farine). Le levain s'y ajoute
+ * selon son poids : il compte pour sa capacité thermique divisée par celle de
+ * l'eau ajoutée. Sans levain, on retrouve la formule classique.
  * La base réglée vaut pour trois facteurs et une pâte à 24 °C ; on en déduit
  * l'échauffement du pétrissage, puis la base pour la pâte visée.
  */
-export function temperatureEau(r) {
-  const levain = AGENTS[r.agent].levain
-  const n = levain ? 4 : 3
+export function temperatureEau(r, levain = { farine: 0, eau: 0 }, eauAjoutee = 1) {
+  const poidsLevain = (levain.farine * C_FARINE + levain.eau * C_EAU) / (eauAjoutee * C_EAU)
+  const n = 3 + poidsLevain
   const echauffement = PATE.defaut - r.bases[r.petrissage] / 3
   const base = n * (r.tPate - echauffement)
-  const autres = r.tPiece + r.tFarine + (levain ? r.tLevain : 0)
+  const autres = r.tPiece + r.tFarine + poidsLevain * r.tLevain
   const tEauIdeale = base - autres
   const tEau = Math.min(EAU_MAX, Math.max(EAU_MIN, tEauIdeale))
-  return { base, facteurs: n, echauffement, tEauIdeale, tEau, tPateObtenue: (tEau + autres) / n + echauffement }
+  return { base, poidsLevain, echauffement, tEauIdeale, tEau, tPateObtenue: (tEau + autres) / n + echauffement }
 }
 
 /** Nouvelle base à trois facteurs après mesure : 3 × l'écart. */

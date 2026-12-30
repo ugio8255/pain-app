@@ -90,13 +90,20 @@ test('avertissements : farine faible trop hydratée, farine forte acceptée', ()
   assert.ok(titres({ hydratation: 70, w: 130 }).includes('Farine faible'))
   assert.deepEqual(calculer(base).avertissements.map((a) => a.niveau), ['info'])
 })
-test('température d’eau : trois facteurs, quatre avec levain, bornes', () => {
+test('température d’eau : trois facteurs, levain selon son poids, bornes', () => {
   const robot = { ...std, petrissage: 'robot', agent: 'fraiche' }
   const r = calculer(robot)
   proche(r.base, 65); proche(r.tEau, 65 - 41); proche(r.tPateObtenue, 24)
   proche(calculer({ ...robot, tPate: 25 }).base, 68)
-  const l = calculer({ ...robot, agent: 'liquide' })
-  proche(l.base, 4 * (24 - 7 / 3)); proche(l.tEau, l.base - 62); proche(l.tPateObtenue, 24)
+  // Pain de contrôle : 80 g de farine et 80 g d'eau de levain face à 320 g d'eau.
+  const l = calculer(base)
+  const k = (80 * 1.8 + 80 * 4.18) / (320 * 4.18)
+  proche(l.poidsLevain, k); proche(l.tEau, 70 - 41 + k * (70 / 3 - 21)); proche(l.tPateObtenue, 24)
+  // Levain déjà à la température du mélange : aucun effet ; plus froid : eau plus chaude.
+  proche(calculer({ ...base, tLevain: 70 / 3 }).tEau, 29)
+  assert.ok(calculer({ ...base, tLevain: 5 }).tEau > l.tEau)
+  // Presque pas de levain : on rejoint la formule à trois facteurs.
+  assert.ok(Math.abs(calculer({ ...base, doses: { ...base.doses, liquide: 2 } }).tEau - 29) < 0.1)
   assert.equal(calculer({ ...std, tPiece: 5, tFarine: 5, tLevain: 5 }).tEau, 40)
   assert.equal(calculer({ ...std, tPiece: 38, tFarine: 38, tLevain: 38 }).tEau, 2)
 })
