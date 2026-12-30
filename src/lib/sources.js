@@ -1,4 +1,4 @@
-// Sources relues le 30 décembre 2026. lue: false = page qui a refusé la lecture automatique.
+// Sources relues. lue: false = page qui a refusé la lecture automatique.
 export const SOURCES = {
   fboul: { nom: 'F-Boulangerie, pourcentages', url: 'https://f-boulangerie.com/articles/bakers-percentages-and-hydration-science/' },
   calculover: { nom: 'Calculover', url: 'https://calculover.com/fr/food-cooking/baking/sourdough-hydration/' },

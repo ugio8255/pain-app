@@ -17,7 +17,7 @@ const base = {
   doses: { ...std.doses, liquide: (160 / 580) * 100 },
 }
 const somme = (r) => r.peser.farine + r.peser.eau + r.peser.agent + r.peser.sel
-const cuisson = { t1: 240, m1: 20, t2: 220, m2: 20, prechauffage: 45, ressuage: 60 }
+const cuisson = { t1: 220, m1: 15, t2: 175, m2: 30, prechauffage: 45, ressuage: 60 }
 const plan = (extra = {}, recette = base) => construirePlanning({
   recette, res: calculer(recette), mode: 'veille', pret: new Date(2027, 0, 10, 12, 0),
   froidH: 12, rafraichi: 'court', cuisson, ...extra,
@@ -170,10 +170,10 @@ test('planning : étapes contiguës, à rebours, terminées à l’heure voulue'
     assert.equal(e.some((x) => x.id === 'levain'), ['liquide', 'madre'].includes(agent))
   }
 })
-test('planning exemple : enfournement 10:20, 220 °C à 10:40, sortie 11:00', () => {
+test('planning exemple : enfournement 10:15, 175 °C à 10:30, sortie 11:00', () => {
   const h = Object.fromEntries(plan().map((x) => [x.id, x.debut.toTimeString().slice(0, 5)]))
-  assert.equal(h.cuisson1, '10:20'); assert.equal(h.cuisson2, '10:40'); assert.equal(h.ressuage, '11:00')
-  assert.equal(h.appret, '22:20'); assert.equal(h.prechauffage, '09:35')
+  assert.equal(h.cuisson1, '10:15'); assert.equal(h.cuisson2, '10:30'); assert.equal(h.ressuage, '11:00')
+  assert.equal(h.appret, '22:15'); assert.equal(h.prechauffage, '09:30')
   assert.ok(!plan().some((x) => x.nuit))
 })
 test('durée au froid proposée : aucune étape de nuit', () => {
