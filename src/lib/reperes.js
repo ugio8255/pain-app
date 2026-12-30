@@ -70,9 +70,5 @@ export const CUISSONS = {
 }
 export const PIECE_MAX = 1000
 
-// Pain réussi le 29 décembre 2026 : sert de point de contrôle.
-export const CONTROLE = {
-  date: '29 décembre 2026',
-  farine: 500, eau: 320, levain: 160, sel: 10, pate: 990,
-  cuisson: { t1: 240, m1: 20, t2: 220, m2: 20 },
-}
+// Pain de contrôle : vérifie le calcul dans les tests et sert d'exemple dans l'Aide.
+export const CONTROLE = { farine: 500, eau: 320, levain: 160, sel: 10, pate: 990 }

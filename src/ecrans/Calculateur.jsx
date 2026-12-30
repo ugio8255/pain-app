@@ -2,7 +2,7 @@ import { useState } from 'react'
 import {
   AGENTS, FARINES, HYDRA, PETRISSAGES, POIDS, ajusterBase, nomForme, pctDepuisGrammes, reglageCuisson, temperaturePousse,
 } from '../lib/calcul.js'
-import { CONTROLE, FORMES, FROID, PAINS, PATE, SEL } from '../lib/reperes.js'
+import { FORMES, FROID, PAINS, PATE, SEL } from '../lib/reperes.js'
 import { fmtFourchette, fmtG, fmtN, fmtPct, fmtPlage } from '../lib/format.js'
 import { Avis, Choix, Nombre } from '../champs.jsx'
 
@@ -212,10 +212,6 @@ function Cuisson({ r, res, maj, cuisson, appliquer }) {
       {k.horsReperes && <p className="aide">Pas de repère sourcé à ce poids en {nomForme(r.forme).toLowerCase()} : le plus proche est affiché, à adapter avec la température à cœur.</p>}
       {k.cocotte && <p className="aide">Repères de la boule, faute de source propre à la cocotte. Retirer le couvercle en cours de cuisson.</p>}
       <p>Le contrôle le plus fiable : <b>{fmtPlage(k.coeur)} °C à cœur</b>.</p>
-      <div className="repere">
-        <p><b>Mon pain du {CONTROLE.date}</b><br />Environ {CONTROLE.pate} g de pâte : {CONTROLE.cuisson.t1} °C {CONTROLE.cuisson.m1} min, puis {CONTROLE.cuisson.t2} °C {CONTROLE.cuisson.m2} min</p>
-        <Bouton reglage={CONTROLE.cuisson} />
-      </div>
     </section>
   )
 }

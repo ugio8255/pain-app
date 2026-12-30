@@ -148,7 +148,6 @@ nav [aria-current] { border-top-color: var(--bleu); color: var(--bleu); font-wei
 .rapides button { min-height: 44px; padding: 0 2px; border: 1px solid var(--doux); border-radius: 8px; background: var(--carte); white-space: nowrap; cursor: pointer; }
 .rapides [aria-pressed='true'] { background: var(--bleu); border-color: var(--bleu); color: var(--sur-bleu); font-weight: 600; }
 
-.lien + .lien { margin-top: -12px; }
 .bouton:disabled { background: var(--bleu-pale); color: var(--encre); cursor: default; }
 summary { min-height: 44px; display: list-item; padding: 10px 0; color: var(--bleu); font-weight: 600; cursor: pointer; }
 .contenu { display: grid; gap: 12px; }

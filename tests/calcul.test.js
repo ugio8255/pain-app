@@ -13,7 +13,7 @@ const un = (x) => Math.round(x * 10) / 10
 const base = controle()
 const std = defauts()
 const somme = (r) => r.peser.farine + r.peser.eau + r.peser.agent + r.peser.sel
-const cuisson = exemple().planning.cuisson
+const cuisson = { t1: 240, m1: 20, t2: 220, m2: 20, prechauffage: 45, ressuage: 60 }
 const plan = (extra = {}, recette = base) => construirePlanning({
   recette, res: calculer(recette), mode: 'veille', pret: new Date(2027, 0, 10, 12, 0),
   froidH: 12, rafraichi: 'court', cuisson, ...extra,
@@ -24,7 +24,7 @@ test('pain de contrôle : 500 g farine, 320 g eau, 160 g levain liquide, 10 g se
   proche(r.peser.farine, 500); proche(r.peser.eau, 320); proche(r.peser.agent, 160); proche(r.peser.sel, 10)
   proche(r.farineTotale, 580); proche(r.eauTotale, 400); proche(r.total, 990)
   assert.equal(un(r.hydratationReelle), 69); assert.equal(un(r.pct.agent), 27.6); assert.equal(un(r.pct.sel), 1.7)
-  assert.deepEqual(exemple().recette, base)
+  assert.deepEqual(exemple().recette, std) // l'application s'ouvre sur les valeurs par défaut
 })
 test('levain madre à 50 % : 160 g = 107 g + 53 g ; 150 g = 100 g + 50 g', () => {
   const d = decomposerLevain(160, 50)
@@ -143,7 +143,8 @@ test('migration : les réglages de la version 1 gardent les mêmes pesées', () 
   proche(r.peser.farine, 1000); proche(r.peser.eau, 650); proche(r.peser.agent, 300); proche(r.peser.sel, 24)
   assert.equal(e.madre.besoin, 77)
   assert.equal(migrerV1(null), null)
-  assert.deepEqual(reparer(migrerV1({ recette: {} })).recette, base)
+  const p = calculer(reparer(migrerV1({ recette: {} })).recette).peser
+  proche(p.farine, 500); proche(p.eau, 320); proche(p.agent, 160)
 })
 test('sauvegarde hors limites : ramenée dans les bornes', () => {
   const r = reparer({ recette: { agent: 'zzz', forme: 'toString', entree: 3, poidsPate: 1e9, hydratation: -5, pieces: 0, doses: { liquide: 900 } } }).recette
@@ -191,4 +192,11 @@ test('sauvegarde abîmée : retour aux valeurs par défaut', () => {
   assert.deepEqual(fusionner(e, null), e)
   assert.equal(fusionner(e, { recette: { w: 'x', sel: 1.8 } }).recette.sel, 1.8)
   assert.equal(fusionner(e, { recette: { w: 'x' } }).recette.w, 220)
+})
+test('planning par défaut : cuisson sourcée à une seule température', () => {
+  const c = exemple().planning.cuisson
+  assert.deepEqual([c.t1, c.m1, c.m2], [225, 43, 0])
+  const e = plan({ cuisson: c }, std)
+  assert.ok(!e.some((x) => x.id === 'cuisson2'))
+  assert.match(e.find((x) => x.id === 'cuisson1').texte, /96-98 °C à cœur/)
 })

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { AGENTS, FARINES, HYDRA, PETRISSAGES, POIDS, depuisPesees } from './lib/calcul.js'
-import { CONTROLE, FORMES, PAINS, PATE, SEL } from './lib/reperes.js'
+import { AGENTS, FARINES, HYDRA, PETRISSAGES, POIDS, depuisPesees, reglageCuisson } from './lib/calcul.js'
+import { CONTROLE, CUISSONS, FORMES, PAINS, PATE, SEL } from './lib/reperes.js'
 import { versChamp } from './lib/format.js'
 
 const CLE = 'pain-maison-v2'
@@ -27,7 +27,7 @@ export const defauts = () => ({
   forme: 'boule', pieces: 1,
 })
 
-/** Le pain réussi du 29 décembre 2026, au gramme près. */
+/** Recette du pain de contrôle, au gramme près. */
 export function controle() {
   const p = depuisPesees({ ...CONTROLE, hydratationLevain: AGENTS.liquide.hydratation })
   const d = defauts()
@@ -39,11 +39,12 @@ export function controle() {
 
 export const exemple = () => ({
   onglet: 'calcul',
-  recette: controle(),
+  recette: defauts(),
   planning: {
     mode: 'veille', pret: prochainMidi(), froidH: 12,
     rafraichi: { veille: 'court', jour: 'nuit' },
-    cuisson: { ...CONTROLE.cuisson, prechauffage: 45, ressuage: 60 },
+    // Boule de 750 g : repère sourcé le plus proche de la recette de départ.
+    cuisson: { ...reglageCuisson(CUISSONS.boule[1]), prechauffage: 45, ressuage: 60 },
   },
   madre: { vue: 'creation', debut: '', faits: [], calcul: 'besoin', levain: 50, besoin: 160, reserve: 50 },
 })
@@ -68,7 +69,6 @@ const ANCIEN = {
 export function migrerV1(v1) {
   if (!v1 || typeof v1 !== 'object') return null
   const a = fusionner(ANCIEN, v1.recette)
-  if (JSON.stringify(a) === JSON.stringify(ANCIEN)) return { ...v1, recette: controle() }
   if (!AGENTS[a.agent]) a.agent = ANCIEN.agent
   const partFarine = (id) => (AGENTS[id].levain ? a.doses[id] / (1 + AGENTS[id].hydratation / 100) / 100 : 0)
   const doses = Object.fromEntries(Object.keys(AGENTS).map((id) => [id, a.doses[id] / (1 + partFarine(id))]))
