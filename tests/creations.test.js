@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  adapterDuree, calibrer, cleReglage, CREATIONS, doser, hauteurMoule, INGREDIENTS, NOUVEAU_MOULE, pourcentages, repartir, totaux, volumeMoule,
+  adapterDuree, calibrer, cleReglage, CREATIONS, doser, exporterMoules, hauteurMoule, INGREDIENTS, NOUVEAU_MOULE, pourcentages, repartir, totaux, volumeMoule,
 } from '../src/lib/creations.js'
 import { construireGuide } from '../src/lib/guide.js'
 import { SOURCES } from '../src/lib/sources.js'
@@ -110,4 +110,8 @@ test('chaque création a une source connue et des ingrédients nommés', () => {
   for (const c of Object.values(CREATIONS)) {
     assert.ok(c.sources.length && c.sources.every((s) => SOURCES[s])); assert.ok(Object.keys(c.pesees).every((k) => INGREDIENTS[k]))
   }
+})
+test('exportation : moules et coefficients, rien d’autre', () => {
+  const reglages = { 'mieLevure|a': { coef: 368, origine: 'essai', hauteur: 14.3, avant: 323 } }
+  assert.deepEqual(JSON.parse(exporterMoules(etat({ reglages }))), { format: 'moules-pain', version: 1, moules: [cube, long, rond], reglages })
 })

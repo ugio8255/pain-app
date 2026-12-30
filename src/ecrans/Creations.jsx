@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import {
-  calibrer, cleReglage, COEF, COTE, CREATIONS, doser, FORMES_MOULE, hauteurMoule, INGREDIENTS, NOUVEAU_MOULE,
+  calibrer, cleReglage, COEF, COTE, CREATIONS, doser, exporterMoules, FORMES_MOULE, hauteurMoule, INGREDIENTS, NOUVEAU_MOULE,
   POIDS_CREATION, pourcentages, TEMP, volumeMoule,
 } from '../lib/creations.js'
 import { construireGuide } from '../lib/guide.js'
@@ -17,6 +17,12 @@ const dimensions = (m) => ({
   cylindrique: `Ø ${fmtPct(m.diametre)} × ${fmtPct(m.hauteur)} cm`,
   rectangulaire: `${fmtPct(m.longueur)} × ${fmtPct(m.largeur)} × ${fmtPct(m.hauteur)} cm`,
 }[m.forme])
+
+function telecharger(texte) {
+  const url = URL.createObjectURL(new Blob([texte], { type: 'application/json' }))
+  Object.assign(document.createElement('a'), { href: url, download: 'moules-pain.json' }).click()
+  setTimeout(() => URL.revokeObjectURL(url), 10000)
+}
 
 export default function Creations({ creations: c, modifier }) {
   const maj = (v) => modifier('creations', v)
@@ -73,6 +79,7 @@ export default function Creations({ creations: c, modifier }) {
               ))}
             </ul>
             <button type="button" className="bouton" onClick={() => setEdition({ ...NOUVEAU_MOULE, id: `m${Date.now()}` })}>Ajouter un moule</button>
+            {c.moules.length > 0 && <button type="button" className="lien" onClick={() => telecharger(exporterMoules(c))}>Exporter mes moules</button>}
           </section>
         )}
 

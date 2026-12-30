@@ -119,3 +119,6 @@ export function adapterDuree([a, b], [r0, r1], t) {
   const k = facteurTemp(t, t < r0 ? r0 : r1)
   return { duree: [a, b].map((x) => Math.round((x * k) / 5) * 5), estimee: true }
 }
+
+/** Fichier d'échange des moules et de leurs coefficients, relu par l'application Créations pain. */
+export const exporterMoules = ({ moules, reglages }) => JSON.stringify({ format: 'moules-pain', version: 1, moules, reglages }, null, 2)
