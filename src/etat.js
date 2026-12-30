@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { AGENTS, FARINES, HYDRA, PETRISSAGES, POIDS, reglageCuisson } from './lib/calcul.js'
 import { CUISSONS, FORMES, PAINS, PATE, SEL } from './lib/reperes.js'
+import { COEF, COTE, CREATIONS, FORMES_MOULE, NOUVEAU_MOULE, POIDS_CREATION, TEMP } from './lib/creations.js'
 import { versChamp } from './lib/format.js'
 
 const CLE = 'pain-maison-v2'
@@ -37,6 +38,10 @@ export const exemple = () => ({
     cuisson: { ...reglageCuisson(CUISSONS.boule[1]), prechauffage: 45, ressuage: 60 },
   },
   madre: { vue: 'creation', debut: '', faits: [], calcul: 'besoin', levain: 50, besoin: 160, reserve: 50 },
+  creations: {
+    creation: 'mieLevure', mode: 'moule', moule: '', poids: 900, temperature: TEMP.defaut,
+    moules: [], reglages: {}, etapes: {},
+  },
 })
 
 /** Reprend les valeurs sauvegardées seulement si elles ont le type attendu. */
@@ -90,7 +95,34 @@ export function reparer(lu, base = exemple()) {
   r.sel = borner(r.sel, { min: 0, max: 4 })
   r.pieces = Math.round(borner(r.pieces, { min: 1, max: 20 }))
   for (const id of Object.keys(AGENTS)) r.doses[id] = borner(r.doses[id], AGENTS[id])
-  return { ...etat, recette: r }
+  return { ...etat, recette: r, creations: reparerCreations(etat.creations, lu?.creations, base.creations) }
+}
+
+const nombre = (x) => typeof x === 'number' && Number.isFinite(x)
+const objet = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {})
+
+/** Moules, coefficients et étapes sauvegardés : on écarte seulement ce qui est illisible. */
+function reparerCreations(c, lu, base) {
+  const moules = (Array.isArray(lu?.moules) ? lu.moules : [])
+    .filter((m) => m && typeof m.id === 'string' && m.id && typeof m.nom === 'string' && Object.hasOwn(FORMES_MOULE, m.forme))
+    .map((m) => ({
+      ...NOUVEAU_MOULE, id: m.id, nom: m.nom, forme: m.forme, couvercle: m.couvercle === true,
+      ...Object.fromEntries(['longueur', 'largeur', 'hauteur', 'diametre'].filter((k) => nombre(m[k])).map((k) => [k, borner(m[k], COTE)])),
+    }))
+  const reglages = Object.fromEntries(Object.entries(objet(lu?.reglages)).filter(([k, r]) => {
+    const [creation, moule] = k.split('|')
+    return Object.hasOwn(CREATIONS, creation) && moules.some((m) => m.id === moule) && nombre(r?.coef) && r.coef >= COEF.min && r.coef <= COEF.max
+      && (r.origine === 'manuel' || (r.origine === 'essai' && nombre(r.hauteur) && nombre(r.avant)))
+  }))
+  const etapes = Object.fromEntries(Object.entries(objet(lu?.etapes)).filter(([k, l]) => Object.hasOwn(CREATIONS, k) && Array.isArray(l)))
+  return {
+    creation: Object.hasOwn(CREATIONS, c.creation) ? c.creation : base.creation,
+    mode: c.mode === 'poids' ? 'poids' : 'moule',
+    moule: moules.some((m) => m.id === c.moule) ? c.moule : moules[0]?.id ?? '',
+    poids: Math.round(borner(c.poids, POIDS_CREATION)),
+    temperature: borner(c.temperature, TEMP),
+    moules, reglages, etapes,
+  }
 }
 
 function charger() {
