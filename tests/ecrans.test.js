@@ -7,11 +7,12 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { calculer } from '../src/lib/calcul.js'
 import { defauts, exemple } from '../src/etat.js'
 
-let vite, Aide, Calculateur, Planning
+let vite, Aide, Calculateur, Levure, Madre, Planning
 before(async () => {
   vite = await createServer({ server: { middlewareMode: true, ws: false }, appType: 'custom', logLevel: 'error' })
   const ecran = async (nom) => (await vite.ssrLoadModule(`/src/ecrans/${nom}.jsx`)).default
-  Aide = await ecran('Aide'); Calculateur = await ecran('Calculateur'); Planning = await ecran('Planning')
+  Aide = await ecran('Aide'); Calculateur = await ecran('Calculateur'); Planning = await ecran('Planning'); Madre = await ecran('Madre')
+  Levure = (await vite.ssrLoadModule('/src/ecrans/Calculateur.jsx')).Levure
 })
 after(() => vite.close())
 
@@ -59,4 +60,35 @@ test('calculateur : une seule farine par défaut, mélange sur demande', () => {
 test('planning : les deux farines du mélange à peser', () => {
   contient(ecranDe(Planning), '450 g de farine + 295 g')
   contient(ecranDe(Planning, { melange: true }), '350 g de Blé T65 + 100 g de Blé T80 (bise) + 295 g', 'Force du mélange inconnue')
+})
+// Boutons trouvés dans l'arbre d'éléments, pour cliquer sans navigateur.
+const boutons = (e) => (Array.isArray(e) ? e.flatMap(boutons) : !e?.props ? [] : e.type === 'button' ? [e] : boutons(e.props.children))
+test('levure : « Partir du bas » et « Partir du milieu » n’agissent qu’au clic', () => {
+  for (const [agent, petrissage, bas, milieu] of [['fraiche', 'main', 1, 1.15], ['fraiche', 'petrin', 1.5, 1.65], ['fraiche', 'intensif', 1.8, 2], ['seche', 'main', 0.33, 0.38]]) {
+    const r = { ...defauts(), agent, petrissage }
+    const appels = []
+    const [b, m] = boutons(Levure({ r, maj: (v) => appels.push(v) }))
+    assert.deepEqual(appels, [])
+    b.props.onClick(); m.props.onClick()
+    assert.deepEqual(appels, [{ doses: { ...r.doses, [agent]: bas } }, { doses: { ...r.doses, [agent]: milieu } }])
+  }
+})
+test('calculateur : dosage de levure et pousse longue', () => {
+  contient(ecranDe(Calculateur, { agent: 'fraiche' }), '1-1,3 % de la farine totale', 'Réglage actuel : 2 %', 'Partir du bas : 1 %', 'Partir du milieu : 1,15 %',
+    'Levure fraîche en pousse longue : 15 g/kg de farine pour 12 à 18 h au froid ; 5 à 8 g/kg pour environ 24 h')
+  const s = ecranDe(Calculateur, { agent: 'seche' })
+  contient(s, '0,33-0,43 %', 'Réglage actuel : 0,67 %', 'Les indications du sachet priment')
+  assert.ok(!s.includes('pousse longue')); assert.ok(!ecranDe(Calculateur).includes('Dosage de la levure'))
+})
+test('aide : levure boulangère', () => {
+  contient(texte(Aide), 'Levure boulangère', '10 à 15 min', 'fraîche ÷ 3', '24 à 28 °C', 'environ 35 °C', '45 °C', 'plafonne l\'eau calculée à 40 °C', 'entre 0 et 4 °C', 'congélation')
+})
+test('aide : levain naturel, madre distinct du levain dur générique', () => {
+  contient(texte(Aide), 'Levain naturel et rafraîchis', 'Levain tout point', 'Liquide 1 2 2', 'Dur générique 1 2 1', 'Madre italien 1 1 0,5',
+    'en 1:1:0,5 à 26-28 °C', 'un par semaine au réfrigérateur', '24 h à 2 jours', 'jamais dans le levain d\'entretien')
+})
+test('madre : rafraîchi hebdomadaire au froid, réactivation conservée', () => {
+  const t = texte(Madre, { madre: { ...exemple().madre, vue: 'entretien' }, modifier() {}, recette: defauts(), res: calculer(defauts()) })
+  contient(t, 'Rafraîchir chaque semaine en 1:1:0,5', 'deux ou trois rafraîchis rapprochés à 26–28 °C')
+  assert.doesNotMatch(t, /[23] semaines/)
 })

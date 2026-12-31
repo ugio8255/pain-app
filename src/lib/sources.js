@@ -1,5 +1,6 @@
 // Sources relues. lue: false = page qui a refusé la lecture automatique. Sans url : livre imprimé.
 export const SOURCES = {
+  pro: { nom: 'Repères professionnels de boulangerie' },
   livre: { nom: 'Cyrille Van der Stuyft, « Boulangerie, Leçons en pas à pas », éditions du Chêne, p. 14-16 et 32-33' },
   fboul: { nom: 'F-Boulangerie, pourcentages', url: 'https://f-boulangerie.com/articles/bakers-percentages-and-hydration-science/' },
   calculover: { nom: 'Calculover', url: 'https://calculover.com/fr/food-cooking/baking/sourdough-hydration/' },
@@ -41,8 +42,8 @@ export const VALEURS = {
     v('Sel', '2,0 %, de 1,8 à 2,2 %', 'confirme', ['fboul', 'calculover']),
     v('Levain liquide', '20 %, de 15 à 25 %', 'confirme', ['fboul']),
     v('Levain madre', '20 %, de 15 à 25 %', 'estimation', ['fboul'], 'Repère du levain en général : aucun tableau professionnel propre au madre.'),
-    v('Levure fraîche', '20 à 30 g par kg', 'confirme', ['manoirLevure']),
-    v('Levure fraîche, pousse longue', '15 g/kg pour 12-18 h au froid ; 5-8 g/kg pour une nuit ambiante', 'estimation', [], 'Chiffres absents de la page de la Boulangerie du Manoir, relue pour vérification.'),
+    v('Levure fraîche selon le pétrissage', '1 à 1,3 % lent ; 1,5 à 1,8 % amélioré ; 1,8 à 2,2 % intensifié', 'varie', ['pro', 'manoirLevure'], 'La Boulangerie du Manoir donne plus : 20 à 30 g par kg, soit 2 à 3 %. Le réglage de départ de l’application reste à 2 %.'),
+    v('Levure fraîche, pousse longue', '15 g/kg pour 12-18 h au froid ; 5-8 g/kg pour environ 24 h à température ambiante', 'estimation', ['pro'], 'Chiffres absents de la page de la Boulangerie du Manoir, relue pour vérification.'),
     v('Levure sèche instantanée', 'levure fraîche ÷ 3', 'varie', ['manoirLevure'], 'La source convertit 42 g de fraîche en 14 g de sèche, mais son tableau donne 5-7 g d’instantanée par kg, plus proche de ÷ 4. Suivre le sachet.'),
   ],
   hydratation: [
@@ -65,7 +66,7 @@ export const VALEURS = {
     v('Base machine, pain de mie', '53 pour une pâte à 23 °C', 'estimation', ['chefs']),
     v('Part du levain', 'selon son poids', 'estimation', [], 'Aucune page relue ne traite le levain. Calcul physique : chaleur stockée par le levain (farine 1,8 et eau 4,18 J par gramme et par degré) comparée à celle de l’eau ajoutée.'),
     v('Correction après mesure', '3 × l’écart', 'confirme', ['wiki']),
-    v('Limites de l’eau', '2 à 40 °C', 'estimation', ['manoirLevure'], 'Marge de prudence : la levure meurt vers 45-50 °C.'),
+    v('Limites de l’eau', '2 à 40 °C', 'estimation', ['manoirLevure'], 'Marge de prudence : la levure souffre au-delà d’environ 35 °C et meurt au-delà de 45 °C.'),
   ],
   temps: [
     v('Pointage au levain liquide', 'voir le tableau', 'varie', ['tracker', 'crumb', 'ysliu'], 'Le tableau suit Sourdough Tracker. À 20 °C et 20 % de levain, YS Liu Studio annonce 9-12 h au lieu de 6-7 h.'),
@@ -88,12 +89,25 @@ export const VALEURS = {
     v('À cœur, pain courant', '96 à 98 °C', 'confirme', ['francais']),
     v('À cœur, pain de mie', '93 à 95 °C', 'confirme', ['loaf']),
   ],
+  levure: [
+    v('Sèche active', 'réhydrater 10 à 15 min', 'estimation', ['pro'], 'Le mode d’emploi du fabricant prime.'),
+    v('Conversion', 'sèche ≈ fraîche ÷ 3', 'varie', ['pro', 'manoirLevure'], 'Le tableau de la Boulangerie du Manoir est plus proche de ÷ 4.'),
+    v('Températures de la pâte', '24 à 28 °C favorable ; stress au-delà d’environ 35 °C ; destruction au-delà de 45 °C', 'estimation', ['pro', 'manoirLevure']),
+    v('Conservation, levure fraîche', '0 à 4 °C', 'estimation', ['pro']),
+  ],
+  levain: [
+    v('Rafraîchi liquide', '1 : 2 : 2', 'estimation', ['pro'], 'Le planning emploie d’autres proportions, choisies selon le délai.'),
+    v('Rafraîchi dur générique', '1 : 2 : 1', 'estimation', ['pro'], 'À ne pas confondre avec le madre, en 1 : 1 : 0,5.'),
+    v('Levain tout point', 'double en 4 à 6 h environ à 20-25 °C', 'estimation', ['pro'], 'Varie avec la farine et l’état du levain.'),
+    v('Entretien', 'chaque jour à 20-24 °C, chaque semaine au réfrigérateur', 'estimation', ['pro']),
+    v('Réactivation après le froid', '24 h à 2 jours avant de panifier', 'estimation', ['pro']),
+  ],
   madre: [
     v('Création', '1 à 2 semaines minimum', 'confirme', ['piano'], 'Souvent plus long. Le rythme jour par jour de l’application est une trame indicative ; la source rafraîchit toutes les 48 h.'),
     v('Critère de force', 'double en 3-4 h à 26-28 °C', 'confirme', ['fusco', 'piano']),
     v('Nourrissage', '1 : 1 : 0,5', 'confirme', ['fusco', 'aura', 'piano']),
     v('Hydratation', '45 à 50 %', 'confirme', ['aura', 'fusco'], 'Claudio Fusco : 40-50 %.'),
-    v('Froid', '4 °C, au moins un rafraîchi par semaine, après 1 h à température ambiante', 'confirme', ['fusco']),
+    v('Froid', '4 °C, un rafraîchi par semaine, puis 1 h à température ambiante', 'confirme', ['fusco', 'pro']),
     v('Bain de Luca Montersino', '10 min à 32 °C, 1,5 g de sucre par litre', 'confirme', ['fusco']),
     v('Bain, limites hautes', '30 min, 38 °C, 2 g par litre', 'estimation', [], 'Non retrouvées dans les pages relues.'),
   ],

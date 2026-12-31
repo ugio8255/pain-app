@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import {
-  AGENTS, BASE, FARINES, FORCE, HYDRA, PART2, PETRISSAGES, POIDS, corrigerApresMesure, nomForme, pctDepuisGrammes, reglageCuisson, temperaturePousse,
+  AGENTS, BASE, FARINES, FORCE, HYDRA, PART2, PETRISSAGES, POIDS, conseilLevure, corrigerApresMesure, nomForme, pctDepuisGrammes, reglageCuisson, temperaturePousse,
 } from '../lib/calcul.js'
 import { FORMES, FROID, PAINS, PATE, SEL } from '../lib/reperes.js'
 import { fmtFourchette, fmtG, fmtN, fmtPart, fmtPct, fmtPlage, fmtTemp } from '../lib/format.js'
@@ -110,7 +110,7 @@ export default function Calculateur({ recette: r, planning, res, modifier }) {
           <Nombre label="Hydratation réelle" unite="%" valeur={r.hydratation} min={HYDRA.min} max={HYDRA.max} onChange={(hydratation) => maj({ hydratation })} aide="Eau du levain comprise" />
           <Nombre label="Eau ajoutée" unite="g" valeur={res.peser.eau} min={1} max={6000} pas={5} onChange={(g) => peser('eau', g)} aide="Liée à l'hydratation" />
           <Nombre label={`Part de ${nomAgent}`} unite="%" valeur={r.doses[r.agent]} min={agent.min} max={agent.max} pas={agent.pas} onChange={(d) => maj(dose(d))}
-            aide={`Courant : ${fmtPlage(agent.courant)} %`} />
+            aide={agent.levain ? `Courant : ${fmtPlage(agent.courant)} %` : 'Repère selon le pétrissage : ci-dessous'} />
           <Nombre label={`Poids de ${nomAgent}`} unite="g" valeur={res.peser.agent} min={0.1} max={4000} pas={agent.levain ? 5 : 0.5} onChange={(g) => peser('agent', g)} />
           <Nombre label="Sel" unite="%" valeur={r.sel} min={0} max={4} pas={0.1} onChange={(sel) => maj({ sel })} aide={`Courant : ${fmtPlage([SEL.min, SEL.max])} %`} />
           <Nombre label="Poids de sel" unite="g" valeur={res.peser.sel} min={0} max={250} pas={0.5} onChange={(g) => peser('sel', g)} />
@@ -118,11 +118,8 @@ export default function Calculateur({ recette: r, planning, res, modifier }) {
             <Nombre label="Force" unite="W" valeur={r.w} min={FORCE.min} max={FORCE.max} pas={10} onChange={(w) => maj({ w })} aide="Estimation : mettre celle du paquet" />
           )}
         </div>
-        <p className="aide">
-          Pourcentages sur la farine totale.
-          {r.agent === 'fraiche' && ' Pousse longue : 15 g/kg pour 12-18 h au froid, 5-8 g/kg pour une nuit ambiante (estimations).'}
-          {r.agent === 'seche' && ' Équivalence indicative : levure fraîche ÷ 3, à vérifier sur le sachet.'}
-        </p>
+        <p className="aide">Pourcentages sur la farine totale.</p>
+        {!agent.levain && <Levure r={r} maj={maj} />}
       </section>
 
       <Temperatures r={r} res={res} maj={maj} levain={agent.levain} />
@@ -161,6 +158,29 @@ export default function Calculateur({ recette: r, planning, res, modifier }) {
 
       <Cuisson r={r} res={res} maj={maj} cuisson={planning.cuisson} appliquer={(v) => modifier('planning', { cuisson: { ...planning.cuisson, ...v } })} />
     </>
+  )
+}
+
+/** Dosage de levure conseillé ; rien n'est appliqué sans clic. */
+export function Levure({ r, maj }) {
+  const c = conseilLevure(r)
+  const seche = r.agent === 'seche'
+  const p = PETRISSAGES[r.petrissage]
+  const appliquer = (dose) => maj({ doses: { ...r.doses, [r.agent]: dose } })
+  return (
+    <div className="contenu">
+      <h3>Dosage de la levure</h3>
+      <p className="phrase">
+        {seche ? 'Levure sèche instantanée' : 'Levure fraîche'}, {p.nom.toLowerCase()} ({p.detail}) : <b>{fmtPlage([c.min, c.max])} %</b> de la farine totale. Réglage actuel : {fmtPct(r.doses[r.agent])} %.
+      </p>
+      <div className="actions">
+        <button type="button" className="bouton" disabled={r.doses[r.agent] === c.bas} onClick={() => appliquer(c.bas)}>Partir du bas : {fmtPct(c.bas)} %</button>
+        <button type="button" className="bouton" disabled={r.doses[r.agent] === c.milieu} onClick={() => appliquer(c.milieu)}>Partir du milieu : {fmtPct(c.milieu)} %</button>
+      </div>
+      <p className="aide">Repère de départ. La dose dépend aussi de la durée et de la température de fermentation, de la recette et des ingrédients enrichissants (sucre, beurre, œufs).</p>
+      {seche && <p className="aide">Équivalence indicative : levure fraîche ÷ 3. Les indications du sachet priment.</p>}
+      {!seche && <p className="aide"><b>Levure fraîche en pousse longue :</b> 15 g/kg de farine pour 12 à 18 h au froid ; 5 à 8 g/kg pour environ 24 h à température ambiante.</p>}
+    </div>
   )
 }
 

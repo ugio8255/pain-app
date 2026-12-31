@@ -84,6 +84,18 @@ export function calculer(r) {
   return res
 }
 
+/**
+ * Dose de levure de départ selon le pétrissage, en % de la farine totale ; null au levain.
+ * Simple conseil : la recette ne change que si l'utilisateur applique bas ou milieu.
+ */
+export function conseilLevure(r) {
+  const agent = AGENTS[r.agent]
+  if (agent.levain) return null
+  const [min, max] = PETRISSAGES[r.petrissage].levure.map((p) => p / agent.equivalent)
+  const centieme = (x) => Math.round(x * 100) / 100
+  return { min, max, bas: centieme(min), milieu: centieme((min + max) / 2) }
+}
+
 /** Pourcentage à donner à la recette pour qu'un ingrédient pèse g grammes. */
 export function pctDepuisGrammes(r, res, champ, g) {
   if (AGENTS[r.agent].levain && champ === 'agent') return (g / res.farineTotale) * 100
@@ -289,7 +301,12 @@ function avertir(r, res) {
   const hors = []
   const dose = r.doses[r.agent]
   if (dose < agent.admis[0] - 0.05 || dose > agent.admis[1] + 0.05)
-    hors.push(`${agent.nom.toLowerCase()} ${fr(dose)} % (courant : ${fr(agent.courant[0])} à ${fr(agent.courant[1])} %)`)
+{
+    const l = conseilLevure(r)
+    const [bas, haut] = l ? [l.min, l.max] : agent.courant
+    const deux = (x) => String(Math.round(x * 100) / 100).replace('.', ',')
+    hors.push(`${agent.nom.toLowerCase()} ${deux(dose)} % (${l ? 'repère' : 'courant'} : ${deux(bas)} à ${deux(haut)} %)`)
+  }
   if (r.sel < SEL.min - 0.001 || r.sel > SEL.max + 0.001)
     hors.push(`sel ${fr(r.sel)} % (courant : ${fr(SEL.min)} à ${fr(SEL.max)} %)`)
   if (hors.length) ajouter('info', 'Hors des fourchettes courantes', `${hors.join(' ; ')}. Possible si c'est voulu.`)

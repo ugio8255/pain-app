@@ -110,6 +110,7 @@ thead tr > *, table > tbody:first-child > tr:first-child > * { border-top: 0; pa
 .texte td { text-align: left; white-space: normal; }
 .texte thead th:not(:first-child) { text-align: left; }
 h3 { font-size: 1rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .case { display: flex; gap: 12px; align-items: center; min-height: 44px; font-weight: 600; cursor: pointer; }
 .case input { width: 24px; height: 24px; flex: none; accent-color: var(--bleu); }
 tfoot tr > * { border-top: 2px solid var(--encre); font-weight: 700; padding-bottom: 0; }

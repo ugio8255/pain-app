@@ -1,5 +1,5 @@
-import { calculer, temperatureEau } from '../lib/calcul.js'
-import { DOSES_POINTAGE, POINTAGE_LEVAIN, POINTAGE_LEVURE, REPERES_PL, REPERES_W, TYPES_FARINE } from '../lib/reperes.js'
+import { calculer, EAU_MAX, temperatureEau } from '../lib/calcul.js'
+import { DOSES_POINTAGE, POINTAGE_LEVAIN, POINTAGE_LEVURE, RAFRAICHIS_REF, REPERES_PL, REPERES_W, TYPES_FARINE } from '../lib/reperes.js'
 import { CONFIANCE, SOURCES, VALEURS } from '../lib/sources.js'
 import { defauts } from '../etat.js'
 import { fmtG, fmtN, fmtPart, fmtPct, fmtPlage, fmtTemp } from '../lib/format.js'
@@ -100,6 +100,38 @@ export default function Aide() {
         <p>Elle dépend du poids de pâte de chaque pièce et de sa forme, pas du poids de farine. Une baguette fine cuit deux fois plus vite qu'une miche.</p>
         <p className="exemple">1 000 g de pâte en une boule se lisent sur la ligne « miche 1 kg ». Divisée en deux, chaque pièce de 500 g suit la ligne « boule 500 g ».</p>
         <p>Une sonde au centre du pain est le contrôle le plus fiable : 96 à 98 °C, ou 93 à 95 °C pour un pain de mie.</p>
+      </Rubrique>
+
+      <Rubrique titre="Levure boulangère" valeurs="levure">
+        <p>Les trois formes ne s'emploient pas de la même façon.</p>
+        <dl className="definitions">
+          <dt>Fraîche</dt><dd>En cube. L'émietter dans la farine ou la délayer dans l'eau.</dd>
+          <dt>Sèche active</dt><dd>La réhydrater 10 à 15 min dans un liquide tiède, sauf indication contraire du fabricant.</dd>
+          <dt>Sèche instantanée</dt><dd>En général, la mélanger directement à la farine. Suivre le sachet.</dd>
+        </dl>
+        <p className="exemple">Conversion indicative : sèche ≈ fraîche ÷ 3. Ainsi, 15 g de fraîche donnent environ 5 g de sèche.</p>
+        <p><b>Sel :</b> éviter qu'il reste longtemps concentré au contact de la levure. Les disperser séparément dans la farine.</p>
+        <p><b>Sucre et matières grasses :</b> en quantité importante, ils peuvent ralentir la fermentation.</p>
+        <p><b>Température de la pâte :</b> zone favorable autour de 24 à 28 °C. Au-delà d'environ 35 °C, la levure souffre ; au-delà de 45 °C, ses cellules sont détruites.</p>
+        <p>C'est pourquoi l'application plafonne l'eau calculée à {EAU_MAX} °C : une marge de prudence sous le seuil de destruction, car la levure peut toucher l'eau avant qu'elle ne refroidisse.</p>
+        <p><b>Conservation :</b> levure fraîche au réfrigérateur, entre 0 et 4 °C, dans la limite de la date du produit. La congélation est possible, mais peut réduire son activité.</p>
+      </Rubrique>
+
+      <Rubrique titre="Levain naturel et rafraîchis" valeurs="levain">
+        <dl className="definitions">
+          <dt>Levain liquide</dt><dd>Environ 100 % d'hydratation. Fermentation plus rapide, goût plutôt lactique et doux.</dd>
+          <dt>Levain dur générique</dt><dd>Environ 50 % d'hydratation. Fermentation plus lente, acidité acétique souvent plus marquée.</dd>
+          <dt>Levain tout point</dt><dd>Levain mûr, prêt à incorporer : bien gonflé, aéré, d'odeur équilibrée. Repère : il double en 4 à 6 h environ à 20-25 °C après le rafraîchi, selon la farine et son état.</dd>
+        </dl>
+        <table>
+          <caption>Rafraîchis de référence, en parts</caption>
+          <thead><tr><th scope="col">Type</th><th scope="col">Levain</th><th scope="col">Farine</th><th scope="col">Eau</th></tr></thead>
+          <tbody>{RAFRAICHIS_REF.map((x) => <tr key={x.nom}><th scope="row">{x.nom}</th>{x.parts.map((n, i) => <td key={i}>{fmtPct(n)}</td>)}</tr>)}</tbody>
+        </table>
+        <p><b>Ne pas confondre :</b> le levain madre italien est ferme lui aussi, mais il s'entretient en 1:1:0,5 à 26-28 °C. Le rafraîchi 1:2:1 du levain dur générique ne remplace pas cette méthode, décrite dans l'onglet Levain madre.</p>
+        <p><b>Entretien des levains liquide et dur :</b> un rafraîchi par jour à température ambiante, autour de 20-24 °C ; un par semaine au réfrigérateur, comme référence.</p>
+        <p><b>Après le froid :</b> sortir le levain 24 h à 2 jours avant de panifier et le réactiver par un ou plusieurs rafraîchis, selon son activité.</p>
+        <p><b>Sel :</b> jamais dans le levain d'entretien. Il va dans la pâte finale.</p>
       </Rubrique>
 
       <Rubrique titre="Levain madre" valeurs="madre">

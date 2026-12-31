@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { AGENTS, ajusterBase, calculer, corrigerApresMesure, decomposerLevain, FARINES, pctDepuisGrammes, reglageCuisson } from '../src/lib/calcul.js'
+import { AGENTS, ajusterBase, calculer, conseilLevure, corrigerApresMesure, decomposerLevain, FARINES, pctDepuisGrammes, reglageCuisson } from '../src/lib/calcul.js'
 import { CUISSONS, FORMES, PATE, PETRISSAGES, SEL } from '../src/lib/reperes.js'
 import { CONFIANCE, SOURCES, VALEURS } from '../src/lib/sources.js'
 import { construirePlanning, froidSansNuit } from '../src/lib/planning.js'
@@ -276,9 +276,30 @@ test('sauvegarde sans mélange, ou mélange abîmé', () => {
 })
 test('doses, coefficients et valeurs par défaut figés', () => {
   assert.deepEqual(std.doses, { liquide: 20, madre: 20, fraiche: 2, seche: 0.67 })
-  assert.deepEqual(std.bases, { main: 70, robot: 65, petrin: 58 })
+  assert.deepEqual(std.bases, { main: 70, robot: 65, petrin: 58, intensif: 54 })
   assert.deepEqual([std.hydratation, std.sel, std.w, std.tPiece, std.tFarine, std.tLevain, std.tPate], [69, 2, 220, 21, 20, 21, 24])
   assert.deepEqual(PATE, { defaut: 24, min: 23, max: 25 }); assert.deepEqual(SEL, { defaut: 2, min: 1.8, max: 2.2 })
   assert.deepEqual(Object.values(FARINES).map((f) => f.w), [200, 190, 220, 210, 190, 180, 260, 240, 350, 160, null, null])
-  assert.equal(Object.keys(PETRISSAGES).length, 3)
+  assert.equal(Object.keys(PETRISSAGES).length, 4)
+})
+test('levure fraîche : fourchette selon le pétrissage', () => {
+  const c = (petrissage) => conseilLevure({ ...std, agent: 'fraiche', petrissage })
+  const attendu = { main: [1, 1.3, 1.15], robot: [1, 1.3, 1.15], petrin: [1.5, 1.8, 1.65], intensif: [1.8, 2.2, 2] }
+  for (const [p, [min, max, milieu]] of Object.entries(attendu)) assert.deepEqual(c(p), { min, max, bas: min, milieu })
+  assert.equal(conseilLevure(std), null); assert.equal(conseilLevure({ ...std, agent: 'madre' }), null)
+})
+test('levure sèche instantanée : fourchette de la fraîche ÷ 3', () => {
+  for (const petrissage of Object.keys(PETRISSAGES)) {
+    const f = conseilLevure({ ...std, agent: 'fraiche', petrissage })
+    const s = conseilLevure({ ...std, agent: 'seche', petrissage })
+    proche(s.min, f.min / 3, 1e-9); proche(s.max, f.max / 3, 1e-9); proche(s.bas, f.bas / 3); proche(s.milieu, f.milieu / 3)
+  }
+})
+test('levure : le réglage ne suit jamais le pétrissage', () => {
+  for (const agent of ['fraiche', 'seche']) for (const petrissage of Object.keys(PETRISSAGES)) {
+    const r = { ...std, agent, petrissage }
+    const avant = structuredClone(r)
+    assert.equal(calculer(r).pct.agent, std.doses[agent]); assert.deepEqual(r, avant)
+    assert.deepEqual(reparer({ recette: r }).recette, r)
+  }
 })

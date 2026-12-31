@@ -65,7 +65,7 @@ function Entretien() {
         <h2>Au réfrigérateur</h2>
         <p>Pour une ou deux fournées par semaine.</p>
         <ol className="liste">
-          <li>Rafraîchir au moins une fois par semaine en 1:1:0,5 (hydratation de 45 à 50 %).</li>
+          <li>Rafraîchir chaque semaine en 1:1:0,5 (hydratation de 45 à 50 %). C'est le rythme de référence : ne pas l'espacer davantage.</li>
           <li>Laisser environ 1 h à température ambiante, puis ranger à 4 °C en bocal couvert.</li>
           <li>Avant de panifier, faire deux ou trois rafraîchis rapprochés à 26–28 °C, jusqu'à ce qu'il double en 3 à 4 h.</li>
         </ol>

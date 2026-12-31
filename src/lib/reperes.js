@@ -40,10 +40,12 @@ export const REPERES_PL = [
 export const PATE = { defaut: 24, min: 23, max: 25 }
 
 // Base à trois facteurs (eau + pièce + farine) pour une pâte à 24 °C.
+// levure : fourchette de départ en levure fraîche, en % de la farine totale.
 export const PETRISSAGES = {
-  main: { nom: 'À la main', base: 70, origine: 'Wikipédia : environ 70 en pétrissage lent. L’appliquer au pétrissage à la main est une estimation.' },
-  robot: { nom: 'Robot', base: 65, origine: 'Repère ENSMIC : environ 65 en vitesse lente.' },
-  petrin: { nom: 'Pétrin', base: 58, origine: 'Repère ENSMIC : 58 en pétrissage amélioré ; régler 54 en intensifié.' },
+  main: { nom: 'À la main', detail: 'lent', levure: [1, 1.3], base: 70, origine: 'Wikipédia : environ 70 en pétrissage lent. L’appliquer au pétrissage à la main est une estimation.' },
+  robot: { nom: 'Robot', detail: 'vitesse lente', levure: [1, 1.3], base: 65, origine: 'Repère ENSMIC : environ 65 en vitesse lente.' },
+  petrin: { nom: 'Pétrin', detail: 'amélioré', levure: [1.5, 1.8], base: 58, origine: 'Repère ENSMIC : 58 en pétrissage amélioré.' },
+  intensif: { nom: 'Pétrin', detail: 'intensifié', levure: [1.8, 2.2], base: 54, origine: 'Repère ENSMIC : 54 en pétrissage intensifié.' },
 }
 
 // Pointage au levain liquide, en heures : [température de pâte, 5 %, 10 %, 20 % de levain].
@@ -90,3 +92,10 @@ export const CUISSONS = {
   ],
 }
 export const PIECE_MAX = 1000
+
+// Rafraîchis de référence, en parts [levain, farine, eau] ; aucun calcul ne s'en sert.
+export const RAFRAICHIS_REF = [
+  { nom: 'Liquide', parts: [1, 2, 2] },
+  { nom: 'Dur générique', parts: [1, 2, 1] },
+  { nom: 'Madre italien', parts: [1, 1, 0.5] },
+]
