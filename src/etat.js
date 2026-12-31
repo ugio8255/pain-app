@@ -99,7 +99,12 @@ export function reparer(lu, base = exemple()) {
   return { ...etat, recette: r, ...(lu?.creations && { creations: lu.creations }) }
 }
 
-function charger() {
+/** Calculateur remis à neuf ; planning, levain madre et anciens moules sont conservés. */
+export const remettreDefauts = (etat) => ({ ...etat, recette: defauts() })
+
+export const enregistrer = (etat) => localStorage.setItem(CLE, JSON.stringify(etat))
+
+export function charger() {
   const base = exemple()
   let etat = base
   try {
@@ -124,7 +129,7 @@ export function useEtat() {
   const [sauve, setSauve] = useState(true)
   useEffect(() => {
     try {
-      localStorage.setItem(CLE, JSON.stringify(etat))
+      enregistrer(etat)
       setSauve(true)
     } catch {
       setSauve(false)

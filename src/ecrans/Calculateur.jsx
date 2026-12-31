@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import {
-  AGENTS, BASE, FARINES, FORCE, HYDRA, PART2, PETRISSAGES, POIDS, conseilLevure, corrigerApresMesure, nomForme, pctDepuisGrammes, reglageCuisson, temperaturePousse,
+  AGENTS, BASE, FARINES, FORCE, HYDRA, PART2, PETRISSAGES, POIDS, choisirAgent, conseilLevure, corrigerApresMesure, nomForme, pctDepuisGrammes, reglageCuisson, temperaturePousse,
 } from '../lib/calcul.js'
 import { FORMES, FROID, PAINS, PATE, SEL } from '../lib/reperes.js'
 import { fmtFourchette, fmtG, fmtN, fmtPart, fmtPct, fmtPlage, fmtTemp } from '../lib/format.js'
@@ -80,7 +80,7 @@ export default function Calculateur({ recette: r, planning, res, modifier }) {
                 : 'Toute la farine est à peser.'}
           </p>
         </div>
-        <Choix legende="Agent levant" options={liste(AGENTS)} valeur={r.agent} onChange={(id) => maj({ agent: id })} />
+        <Choix legende="Agent levant" options={liste(AGENTS)} valeur={r.agent} onChange={(id) => maj(choisirAgent(r, id))} />
         <Choix legende="Type de pain" options={liste(PAINS)} valeur={r.pain} onChange={(pain) => maj({ pain })} />
         <div className="champ">
           <label htmlFor="farine">{m ? 'Farine principale' : 'Type de farine'}</label>

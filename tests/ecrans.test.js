@@ -7,11 +7,12 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { calculer } from '../src/lib/calcul.js'
 import { defauts, exemple } from '../src/etat.js'
 
-let vite, Aide, Calculateur, Levure, Madre, Planning
+let vite, Aide, Calculateur, Choix, Levure, Madre, Planning
 before(async () => {
   vite = await createServer({ server: { middlewareMode: true, ws: false }, appType: 'custom', logLevel: 'error' })
   const ecran = async (nom) => (await vite.ssrLoadModule(`/src/ecrans/${nom}.jsx`)).default
   Aide = await ecran('Aide'); Calculateur = await ecran('Calculateur'); Planning = await ecran('Planning'); Madre = await ecran('Madre')
+  Choix = (await vite.ssrLoadModule('/src/champs.jsx')).Choix
   Levure = (await vite.ssrLoadModule('/src/ecrans/Calculateur.jsx')).Levure
 })
 after(() => vite.close())
@@ -91,4 +92,20 @@ test('madre : rafraîchi hebdomadaire au froid, réactivation conservée', () =>
   const t = texte(Madre, { madre: { ...exemple().madre, vue: 'entretien' }, modifier() {}, recette: defauts(), res: calculer(defauts()) })
   contient(t, 'Rafraîchir chaque semaine en 1:1:0,5', 'deux ou trois rafraîchis rapprochés à 26–28 °C')
   assert.doesNotMatch(t, /[23] semaines/)
+})
+// Champs « Choix » de l'écran, pour déclencher ce que fait un appui.
+const champ = (e, legende) => (Array.isArray(e) ? e.map((x) => champ(x, legende)).find(Boolean)
+  : !e?.props ? undefined : e.type === Choix && e.props.legende === legende ? e : champ(e.props.children, legende))
+const choisir = (Ecran, legende, id, r) => {
+  let suite = r
+  champ(Ecran({ r, recette: r, res: calculer(r), planning: exemple().planning, maj: (v) => { suite = { ...r, ...v } }, modifier: (_, v) => { suite = { ...r, ...v } } }), legende).props.onChange(id)
+  return suite
+}
+test('calculateur : choisir la levure règle la dose, changer le pétrissage la laisse', () => {
+  const r = choisir(Calculateur, 'Agent levant', 'fraiche', defauts())
+  assert.equal(r.doses.fraiche, 1.15)
+  const manuelle = { ...r, doses: { ...r.doses, fraiche: 1.4 } }
+  const p = { ...manuelle, petrissage: 'intensif' }
+  contient(ecranDe(Calculateur, p), '1,8-2,2 % de la farine totale', 'Réglage actuel : 1,4 %', 'Partir du bas : 1,8 %', 'Partir du milieu : 2 %')
+  assert.equal(choisir(Calculateur, 'Agent levant', 'seche', p).doses.seche, 0.67)
 })

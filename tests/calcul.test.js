@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { AGENTS, ajusterBase, calculer, conseilLevure, corrigerApresMesure, decomposerLevain, FARINES, pctDepuisGrammes, reglageCuisson } from '../src/lib/calcul.js'
+import { AGENTS, ajusterBase, calculer, choisirAgent, conseilLevure, corrigerApresMesure, decomposerLevain, FARINES, pctDepuisGrammes, reglageCuisson } from '../src/lib/calcul.js'
 import { CUISSONS, FORMES, PATE, PETRISSAGES, SEL } from '../src/lib/reperes.js'
 import { CONFIANCE, SOURCES, VALEURS } from '../src/lib/sources.js'
 import { construirePlanning, froidSansNuit } from '../src/lib/planning.js'
 import { nourrirPourObtenir } from '../src/lib/madre.js'
 import { fmtDuree, lireNombre } from '../src/lib/format.js'
-import { defauts, exemple, fusionner, migrerV1, reparer } from '../src/etat.js'
+import { charger, defauts, enregistrer, exemple, fusionner, migrerV1, remettreDefauts, reparer } from '../src/etat.js'
 
 const proche = (a, b, tol = 0.01) => assert.ok(Math.abs(a - b) < tol, `${a} ≠ ${b}`)
 const un = (x) => Math.round(x * 10) / 10
@@ -302,4 +302,35 @@ test('levure : le réglage ne suit jamais le pétrissage', () => {
     assert.equal(calculer(r).pct.agent, std.doses[agent]); assert.deepEqual(r, avant)
     assert.deepEqual(reparer({ recette: r }).recette, r)
   }
+})
+test('choix d’une levure : milieu de la fourchette du pétrissage en cours', () => {
+  const attendu = { main: [1.15, 0.38], robot: [1.15, 0.38], petrin: [1.65, 0.55], intensif: [2, 0.67] }
+  for (const [petrissage, [fraiche, seche]] of Object.entries(attendu)) for (const [agent, dose] of Object.entries({ fraiche, seche })) {
+    const r = { ...std, petrissage }
+    assert.deepEqual({ ...r, ...choisirAgent(r, agent) }, { ...r, agent, doses: { ...r.doses, [agent]: dose } })
+  }
+  // Un levain garde sa dose.
+  const l = { ...std, agent: 'fraiche', doses: { ...std.doses, madre: 18 } }
+  assert.deepEqual(choisirAgent(l, 'madre'), { agent: 'madre' })
+})
+test('retour aux valeurs par défaut, puis rechargement : tout le calculateur est remis', () => {
+  const stock = new Map()
+  globalThis.localStorage = { getItem: (k) => stock.get(k) ?? null, setItem: (k, v) => stock.set(k, v) }
+  try {
+    const e = exemple()
+    const recette = {
+      ...std, ...choisirAgent({ ...std, petrissage: 'intensif' }, 'seche'), petrissage: 'intensif', bases: { ...std.bases, main: 60 },
+      entree: 'pate', poidsFarine: 900, poidsPate: 1200, pain: 'mie', farine: 't150', w: 300, melange: true, farine2: 'seigle', part2: 40, wConnu1: 200, wConnu2: 100,
+      hydratation: 60, sel: 1.8, tPiece: 25, tFarine: 24, tLevain: 10, tPate: 25, pousseAuto: false, tPousse: 27, forme: 'baguette', pieces: 4,
+    }
+    const madre = { ...e.madre, reserve: 80 }
+    enregistrer({ ...e, recette, madre })
+    const avant = charger()
+    assert.deepEqual(avant.recette, recette)
+    enregistrer(remettreDefauts(avant))
+    const apres = charger()
+    assert.deepEqual(apres.recette, std)
+    assert.deepEqual([apres.recette.agent, apres.recette.petrissage], ['liquide', 'main'])
+    assert.deepEqual(apres.madre, madre)
+  } finally { delete globalThis.localStorage }
 })

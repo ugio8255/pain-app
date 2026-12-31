@@ -96,6 +96,15 @@ export function conseilLevure(r) {
   return { min, max, bas: centieme(min), milieu: centieme((min + max) / 2) }
 }
 
+/**
+ * Choix de l'agent levant : une levure part du milieu de la fourchette du pétrissage
+ * en cours. Changer ensuite de pétrissage ne touche plus à la dose.
+ */
+export function choisirAgent(r, agent) {
+  const c = conseilLevure({ ...r, agent })
+  return { agent, ...(c && { doses: { ...r.doses, [agent]: c.milieu } }) }
+}
+
 /** Pourcentage à donner à la recette pour qu'un ingrédient pèse g grammes. */
 export function pctDepuisGrammes(r, res, champ, g) {
   if (AGENTS[r.agent].levain && champ === 'agent') return (g / res.farineTotale) * 100
