@@ -5,13 +5,15 @@ import { lireNombre } from './lib/format.js'
 const arrondir = (n) => { const k = n >= 10 ? 10 : 100; return Math.round(n * k) / k }
 const affiche = (n) => String(arrondir(n)).replace('.', ',')
 
-/** Champ numérique : virgule acceptée, valeur bornée à la sortie du champ. */
-export function Nombre({ label, unite, valeur, onChange, min, max, pas = 1, aide }) {
+/** Champ numérique : virgule acceptée, valeur bornée à la sortie. facultatif : vide = 0 = inconnu. */
+export function Nombre({ label, unite, valeur, onChange, min, max, pas = 1, aide, facultatif = false }) {
   const id = useId()
   const [brouillon, setBrouillon] = useState(null)
+  const inconnu = facultatif && !valeur
   const borner = (n) => Math.min(max, Math.max(min, n))
   const taper = (texte) => {
     setBrouillon(texte)
+    if (facultatif && !texte.trim()) return onChange(0)
     const n = lireNombre(texte)
     if (n !== null && n >= min && n <= max) onChange(n)
   }
@@ -28,11 +30,11 @@ export function Nombre({ label, unite, valeur, onChange, min, max, pas = 1, aide
     <div className="champ">
       <label htmlFor={id}>{label}</label>
       <div className="nombre">
-        <button type="button" onClick={() => bouger(-1)} disabled={valeur <= min} aria-label={`Diminuer : ${label}`}>−</button>
+        <button type="button" onClick={() => bouger(-1)} disabled={inconnu || valeur <= min} aria-label={`Diminuer : ${label}`}>−</button>
         <span className="saisie">
           <input
             id={id} type="text" inputMode="decimal" autoComplete="off"
-            value={brouillon ?? affiche(valeur)}
+            value={brouillon ?? (inconnu ? '' : affiche(valeur))} placeholder={facultatif ? 'inconnu' : undefined}
             onFocus={(e) => e.target.select()}
             onChange={(e) => taper(e.target.value)}
             onBlur={quitter}
@@ -40,7 +42,7 @@ export function Nombre({ label, unite, valeur, onChange, min, max, pas = 1, aide
           />
           <span className="unite">{unite}</span>
         </span>
-        <button type="button" onClick={() => bouger(1)} disabled={valeur >= max} aria-label={`Augmenter : ${label}`}>+</button>
+        <button type="button" onClick={() => bouger(1)} disabled={inconnu || valeur >= max} aria-label={`Augmenter : ${label}`}>+</button>
       </div>
       {aide && <p className="aide">{aide}</p>}
     </div>

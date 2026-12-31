@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { AGENTS, FARINES, HYDRA, PETRISSAGES, POIDS, reglageCuisson } from './lib/calcul.js'
+import { AGENTS, FARINES, FORCE, HYDRA, PART2, PETRISSAGES, POIDS, reglageCuisson } from './lib/calcul.js'
 import { CUISSONS, FORMES, PAINS, PATE, SEL } from './lib/reperes.js'
 import { versChamp } from './lib/format.js'
 
@@ -20,6 +20,8 @@ export const defauts = () => ({
   agent: 'liquide',
   doses: Object.fromEntries(Object.entries(AGENTS).map(([id, a]) => [id, a.defaut])),
   pain: 'levain', farine: 't65', w: 220, hydratation: 69, sel: SEL.defaut,
+  // Seconde farine, facultative. wConnu : W lu sur le paquet, 0 = inconnu.
+  melange: false, farine2: 't80', part2: 20, wConnu1: 0, wConnu2: 0,
   tPiece: 21, tFarine: 20, tLevain: 21, tPate: PATE.defaut,
   pousseAuto: true, tPousse: 21,
   petrissage: 'main',
@@ -81,12 +83,15 @@ const borner = (x, { min, max }) => Math.min(max, Math.max(min, x))
 export function reparer(lu, base = exemple()) {
   const etat = fusionner(base, lu)
   const r = { ...etat.recette, doses: { ...etat.recette.doses } }
-  for (const [champ, liste] of Object.entries({ agent: AGENTS, farine: FARINES, petrissage: PETRISSAGES, pain: PAINS, forme: FORMES }))
+  for (const [champ, liste] of Object.entries({ agent: AGENTS, farine: FARINES, farine2: FARINES, petrissage: PETRISSAGES, pain: PAINS, forme: FORMES }))
     if (!Object.hasOwn(liste, r[champ])) r[champ] = base.recette[champ]
   if (r.entree !== 'pate') r.entree = 'farine'
   r.poidsFarine = borner(r.poidsFarine, POIDS.farine)
   r.poidsPate = borner(r.poidsPate, POIDS.pate)
   r.hydratation = borner(r.hydratation, HYDRA)
+  r.part2 = borner(r.part2, PART2)
+  if (r.farine2 === r.farine) r.farine2 = r.farine === 't65' ? 't80' : 't65'
+  for (const c of ['wConnu1', 'wConnu2']) if (r[c]) r[c] = borner(r[c], FORCE)
   r.sel = borner(r.sel, { min: 0, max: 4 })
   r.pieces = Math.round(borner(r.pieces, { min: 1, max: 20 }))
   for (const id of Object.keys(AGENTS)) r.doses[id] = borner(r.doses[id], AGENTS[id])

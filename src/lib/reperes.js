@@ -16,6 +16,27 @@ export const HYDRA_FARINE_FORTE = 75
 export const W_FORT = 250
 export const W_COURANT = 150
 
+// Farines françaises : cendres en % environ. Le type ne mesure ni la force ni l'absorption.
+export const TYPES_FARINE = [
+  { type: 'T45', cendres: 0.45, nature: 'blanche', usages: 'pâtisserie, viennoiserie' },
+  { type: 'T55', cendres: 0.55, nature: 'blanche, polyvalente', usages: 'pains courants, pâte à pizza' },
+  { type: 'T65', cendres: 0.65, nature: 'souvent de tradition française', usages: 'pains de campagne et semi-complets' },
+  { type: 'T80', cendres: 0.80, nature: 'bise', usages: 'pain bis, pain de meule' },
+  { type: 'T110', cendres: 1.10, nature: 'semi-complète', usages: 'pain bis, pain de meule' },
+  { type: 'T150', cendres: 1.50, nature: 'intégrale', usages: 'pain complet' },
+]
+// Repères de lecture, affichés dans l'Aide ; aucun calcul ne s'en sert.
+export const REPERES_W = [
+  ['moins de 150', 'farine faible'],
+  ['150 à 220', 'pain courant'],
+  ['220 à 300', 'pâte résistante, panification longue'],
+]
+export const REPERES_PL = [
+  ['moins de 0,5', 'pâte très extensible'],
+  ['environ 0,7 à 1', 'équilibre favorable aux pains'],
+  ['plus de 1', 'pâte très tenace'],
+]
+
 export const PATE = { defaut: 24, min: 23, max: 25 }
 
 // Base à trois facteurs (eau + pièce + farine) pour une pâte à 24 °C.

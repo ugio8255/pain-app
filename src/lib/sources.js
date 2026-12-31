@@ -1,5 +1,6 @@
-// Sources relues. lue: false = page qui a refusé la lecture automatique.
+// Sources relues. lue: false = page qui a refusé la lecture automatique. Sans url : livre imprimé.
 export const SOURCES = {
+  livre: { nom: 'Cyrille Van der Stuyft, « Boulangerie, Leçons en pas à pas », éditions du Chêne, p. 14-16 et 32-33' },
   fboul: { nom: 'F-Boulangerie, pourcentages', url: 'https://f-boulangerie.com/articles/bakers-percentages-and-hydration-science/' },
   calculover: { nom: 'Calculover', url: 'https://calculover.com/fr/food-cooking/baking/sourdough-hydration/' },
   loafmath: { nom: 'LoafMath', url: 'https://loafmath.com/fr/' },
@@ -26,6 +27,14 @@ export const CONFIANCE = { confirme: 'Confirmé', varie: 'Varie selon les source
 const v = (nom, valeur, confiance, sources = [], note) => ({ nom, valeur, confiance, sources, note })
 
 export const VALEURS = {
+  farines: [
+    v('Types T45 à T150', 'cendres d’environ 0,45 à 1,50 %', 'confirme', ['livre']),
+    v('Force W', 'moins de 150, 150 à 220, 220 à 300', 'varie', ['livre', 'fond'], 'L’avertissement du calculateur au-delà de 75 % d’eau suit une autre convention, avec un seuil à W 250.'),
+    v('Rapport P/L', '0,5 ; 0,7 à 1 ; plus de 1', 'confirme', ['livre'], 'Entre 0,5 et 0,7 : zone intermédiaire, sans repère cité.'),
+    v('Temps de chute de Hagberg', '150 à 250 secondes', 'confirme', ['livre'], 'Zone de référence, pas une limite stricte.'),
+    v('Force d’un mélange', 'moyenne pondérée des deux W', 'estimation', [], 'Seule une mesure sur le mélange donnerait sa vraie force.'),
+    v('Hydratation d’un mélange', 'moyenne pondérée des deux fourchettes', 'estimation', [], 'Point de départ prudent : commencer par le bas.'),
+  ],
   pourcentage: [
     v('Pourcentage du boulanger', 'ingrédient ÷ farine totale × 100', 'confirme', ['fboul', 'calculover', 'loafmath']),
     v('Décomposition du levain', 'farine = poids ÷ (1 + hydratation ÷ 100)', 'confirme', ['calculover', 'loafmath']),
@@ -51,6 +60,8 @@ export const VALEURS = {
     v('Eau = base − (pièce + farine)', 'trois facteurs', 'confirme', ['baytech', 'wiki']),
     v('Base selon le pétrissage', '65 lent, 58 amélioré, 54 intensifié', 'varie', ['baytech', 'wiki'], 'Wikipédia : de 58 à 72.'),
     v('Base à la main', '70', 'estimation', ['wiki'], 'Valeur donnée pour un pétrissage lent, non mesurée à la main.'),
+    v('Base, repère professionnel', '50 à 75 °C ; vers 60 en pétrissage modéré, farine classique', 'confirme', ['livre'], 'Exemple : pièce 22, farine 20, eau 18 °C.'),
+    v('Eau inhabituelle', 'moins de 10 °C ou plus de 35 °C', 'estimation', [], 'Seuils de simple signalement, propres à l’application.'),
     v('Base machine, pain de mie', '53 pour une pâte à 23 °C', 'estimation', ['chefs']),
     v('Part du levain', 'selon son poids', 'estimation', [], 'Aucune page relue ne traite le levain. Calcul physique : chaleur stockée par le levain (farine 1,8 et eau 4,18 J par gramme et par degré) comparée à celle de l’eau ajoutée.'),
     v('Correction après mesure', '3 × l’écart', 'confirme', ['wiki']),

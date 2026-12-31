@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { AGENTS, ajusterBase, calculer, decomposerLevain, FARINES, pctDepuisGrammes, reglageCuisson } from '../src/lib/calcul.js'
-import { CUISSONS, FORMES } from '../src/lib/reperes.js'
+import { AGENTS, ajusterBase, calculer, corrigerApresMesure, decomposerLevain, FARINES, pctDepuisGrammes, reglageCuisson } from '../src/lib/calcul.js'
+import { CUISSONS, FORMES, PATE, PETRISSAGES, SEL } from '../src/lib/reperes.js'
 import { CONFIANCE, SOURCES, VALEURS } from '../src/lib/sources.js'
 import { construirePlanning, froidSansNuit } from '../src/lib/planning.js'
 import { nourrirPourObtenir } from '../src/lib/madre.js'
@@ -209,4 +209,76 @@ test('anciens moules enregistrés : conservés tels quels à la sauvegarde', () 
   const r = reparer({ onglet: 'creations', recette: std, creations })
   assert.deepEqual(r.creations, creations); assert.deepEqual(reparer(JSON.parse(JSON.stringify(r))).creations, creations)
   assert.ok(!('creations' in exemple()) && !('creations' in reparer({ recette: std })))
+})
+test('eau : exemple de contrôle, base 60, pièce 22, farine 20, sans levain = 18', () => {
+  const r = calculer({ ...std, agent: 'fraiche', bases: { ...std.bases, main: 60 }, tPiece: 22, tFarine: 20 })
+  proche(r.tEau, 18); proche(r.base, 60); proche(r.effetLevain, 0)
+})
+test('eau : les termes affichés redonnent le résultat', () => {
+  for (const agent of Object.keys(AGENTS)) for (const tPate of [22, 24, 26]) for (const tLevain of [5, 21, 30]) {
+    const r = calculer({ ...std, agent, tPate, tLevain })
+    proche(70 + r.ajoutVisee + r.ajoutLevain, r.base)
+    proche(r.base - 21 - 20 - r.poidsLevain * tLevain, r.tEauIdeale)
+    proche(70 + r.ajoutVisee - 41 + r.effetLevain, r.tEauIdeale)
+  }
+})
+test('correction après mesure : trop froide, trop chaude, juste, bornée', () => {
+  for (const agent of ['liquide', 'fraiche']) {
+    const r = { ...std, agent }
+    const res = calculer(r)
+    const k = (t) => corrigerApresMesure(r, res, t)
+    assert.equal(k(22).sens, 'froide'); proche(k(22).base, 76); assert.ok(k(22).tEau > res.tEau + 5.9)
+    assert.equal(k(26).sens, 'chaude'); proche(k(26).base, 64); assert.ok(k(26).tEau < res.tEau - 5.9)
+    assert.equal(k(24).sens, 'juste'); proche(k(24).base, 70)
+    assert.equal(k(12).base, 85); assert.ok(k(12).bornee)
+  }
+})
+test('eau inhabituelle : signalée, jamais bloquée', () => {
+  const r = (t) => calculer({ ...std, agent: 'fraiche', tPiece: t, tFarine: t })
+  assert.deepEqual(r(16).avertissements.map((a) => a.titre), ['Eau inhabituellement chaude']); proche(r(16).tEau, 38)
+  assert.deepEqual(r(32).avertissements.map((a) => a.titre), ['Eau inhabituellement froide']); proche(r(32).tEau, 6)
+  assert.deepEqual(r(21).avertissements, [])
+})
+test('mélange : pourcentages, poids et total', () => {
+  for (const agent of Object.keys(AGENTS)) for (const part2 of [1, 20, 50]) for (const dose of [AGENTS[agent].min, AGENTS[agent].max]) for (const entree of ['farine', 'pate']) {
+    const x = { ...std, agent, part2, entree, doses: { ...std.doses, [agent]: dose } }
+    const seul = calculer(x)
+    const r = calculer({ ...x, melange: true })
+    const [a, b] = r.melange.farines
+    assert.equal(a.pct + b.pct, 100)
+    proche(a.total + b.total, r.farineTotale); proche(b.total, (r.farineTotale * part2) / 100)
+    proche(a.peser + b.peser, r.peser.farine); assert.ok(a.peser > 0 && b.peser > 0)
+    // Le mélange ne change ni les doses, ni les pourcentages, ni l'eau, ni les temps, ni la cuisson.
+    for (const c of ['peser', 'pct', 'total', 'tEau', 'temps', 'cuisson']) assert.deepEqual(r[c], seul[c])
+  }
+})
+test('mélange : W estimé seulement si les deux W sont connus', () => {
+  const w = (x) => calculer({ ...std, melange: true, ...x }).melange.w
+  assert.equal(w({}), null); assert.equal(w({ wConnu1: 220 }), null); assert.equal(w({ wConnu2: 180 }), null)
+  proche(w({ wConnu1: 220, wConnu2: 180 }), 212); proche(w({ wConnu1: 300, wConnu2: 200, part2: 50 }), 250)
+  assert.equal(w({ wConnu1: 220, wConnu2: 180, farine2: 'seigle' }), null)
+})
+test('mélange : hydratation en fourchette pondérée', () => {
+  const c = (x) => calculer({ ...std, melange: true, ...x }).hydraConseil
+  proche(c({ farine2: 't150' }).min, 68 * 0.8 + 77 * 0.2); proche(c({ farine2: 't150' }).max, 80 * 0.8 + 92 * 0.2)
+  assert.equal(c({ farine2: 'seigle' }), null)
+})
+test('une seule farine : les réglages du mélange sont sans effet', () => {
+  assert.equal(std.melange, false); assert.equal(calculer(std).melange, null)
+  const autre = calculer({ ...std, farine2: 'seigle', part2: 50, wConnu1: 300, wConnu2: 90 })
+  assert.deepEqual(autre, calculer(std))
+})
+test('sauvegarde sans mélange, ou mélange abîmé', () => {
+  const { melange, farine2, part2, wConnu1, wConnu2, ...ancienne } = std
+  assert.deepEqual(reparer({ recette: ancienne }).recette, std)
+  const r = reparer({ recette: { ...std, farine: 't80', farine2: 't80', part2: 90, wConnu1: 9999 } }).recette
+  assert.equal(r.farine2, 't65'); assert.equal(r.part2, 50); assert.equal(r.wConnu1, 420); assert.equal(r.wConnu2, 0)
+})
+test('doses, coefficients et valeurs par défaut figés', () => {
+  assert.deepEqual(std.doses, { liquide: 20, madre: 20, fraiche: 2, seche: 0.67 })
+  assert.deepEqual(std.bases, { main: 70, robot: 65, petrin: 58 })
+  assert.deepEqual([std.hydratation, std.sel, std.w, std.tPiece, std.tFarine, std.tLevain, std.tPate], [69, 2, 220, 21, 20, 21, 24])
+  assert.deepEqual(PATE, { defaut: 24, min: 23, max: 25 }); assert.deepEqual(SEL, { defaut: 2, min: 1.8, max: 2.2 })
+  assert.deepEqual(Object.values(FARINES).map((f) => f.w), [200, 190, 220, 210, 190, 180, 260, 240, 350, 160, null, null])
+  assert.equal(Object.keys(PETRISSAGES).length, 3)
 })

@@ -26,6 +26,9 @@ export function construirePlanning({ recette, res, mode, pret, froidH, rafraichi
   const { peser, temps, tEau } = res
   const moule = !gluten || Boolean(FORMES[recette.forme].moule)
   const suite = [] // étapes enchaînées, dans l'ordre
+  const farine = res.melange
+    ? res.melange.farines.map((f) => `${fmtG(f.peser)} g de ${f.nom}`).join(' + ')
+    : `${fmtG(peser.farine)} g de farine`
   const eau = `${fmtG(peser.eau)} g d'eau à ${Math.round(tEau)} °C`
 
   if (agent.levain) {
@@ -42,7 +45,7 @@ export function construirePlanning({ recette, res, mode, pret, froidH, rafraichi
   if (gluten) {
     suite.push({
       id: 'autolyse', titre: 'Mélanger farine et eau', duree: 40,
-      texte: `${fmtG(peser.farine)} g de farine + ${eau}. Couvrir et laisser reposer (autolyse).`,
+      texte: `${farine} + ${eau}. Couvrir et laisser reposer (autolyse).`,
     })
     suite.push({
       id: 'petrissage', titre: 'Ajouter ferment et sel, pétrir', duree: 15,
@@ -51,7 +54,7 @@ export function construirePlanning({ recette, res, mode, pret, froidH, rafraichi
   } else {
     suite.push({
       id: 'petrissage', titre: 'Mélanger tous les ingrédients', duree: 15,
-      texte: `${fmtG(peser.farine)} g de farine, ${eau}, ${fmtG(peser.agent)} g de ${agent.nom.toLowerCase()} et ${fmtG(peser.sel)} g de sel. Mélanger sans pétrir longtemps.`,
+      texte: `${farine}, ${eau}, ${fmtG(peser.agent)} g de ${agent.nom.toLowerCase()} et ${fmtG(peser.sel)} g de sel. Mélanger sans pétrir longtemps.`,
     })
   }
   suite.push({ id: 'pointage', titre: 'Pointage', duree: temps.plan.pointage })

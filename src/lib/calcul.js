@@ -36,6 +36,13 @@ export const POIDS = {
 export const HYDRA = { min: 45, max: 110 }
 export const EAU_MIN = 2
 export const EAU_MAX = 40
+// Hors de ces bornes, l'eau est signalée comme inhabituelle, sans rien bloquer (estimation).
+export const EAU_FROIDE = 10
+export const EAU_CHAUDE = 35
+export const BASE = { min: 35, max: 85 }
+// Seconde farine : la principale garde au moins la moitié, donc couvre toujours la farine du levain.
+export const PART2 = { min: 1, max: 50 }
+export const FORCE = { min: 80, max: 420 }
 
 export const decomposerLevain = (poids, hydratation) => {
   const farine = poids / (1 + hydratation / 100)
@@ -67,6 +74,7 @@ export function calculer(r) {
     pct: { farine: 100, eau: r.hydratation, sel: r.sel, agent: dose, levure: doseLevure, total: pctTotal },
     hydratationReelle: r.hydratation,
     hydraConseil: conseilHydratation(r),
+    melange: calculerMelange(r, farineTotale, levain.farine),
     ...temperatureEau(r, levain, peser.eau),
     poidsPiece: total / r.pieces,
   }
@@ -85,12 +93,42 @@ export function pctDepuisGrammes(r, res, champ, g) {
   return (x + (champ === 'eau' ? res.eauLevain / res.farineTotale : 0)) * 100
 }
 
+/**
+ * Mélange facultatif de deux farines, en % de la farine totale. La farine du levain
+ * est comptée avec la farine principale. w : moyenne pondérée, seulement si les deux
+ * W sont connus (0 = inconnu) ; sinon null.
+ */
+export function calculerMelange(r, farineTotale, farineLevain) {
+  if (!r.melange) return null
+  const farine = (id, pct, w, levain) => {
+    const total = (farineTotale * pct) / 100
+    return { id, nom: FARINES[id].nom, pct, total, peser: total - levain, w: FARINES[id].w && w ? w : null }
+  }
+  const farines = [farine(r.farine, 100 - r.part2, r.wConnu1, farineLevain), farine(r.farine2, r.part2, r.wConnu2, 0)]
+  const [a, b] = farines
+  return {
+    farines,
+    w: a.w && b.w ? (a.w * a.pct + b.w * b.pct) / 100 : null,
+    sansW: farines.filter((f) => !FARINES[f.id].w).map((f) => f.nom),
+  }
+}
+
+/** Fourchette conseillée ; pour un mélange, moyenne pondérée des deux fourchettes. */
 export function conseilHydratation(r) {
-  const f = FARINES[r.farine]
+  const a = conseilFarine(r, r.farine)
+  if (!r.melange) return a
+  const b = conseilFarine(r, r.farine2)
+  if (!a || !b) return null
+  const moyenne = (x, y) => (x * (100 - r.part2) + y * r.part2) / 100
+  return { min: moyenne(a.min, b.min), max: moyenne(a.max, b.max), depart: null }
+}
+
+function conseilFarine(r, id) {
+  const f = FARINES[id]
   if (!f.w) return null
   let [min, max] = PAINS[r.pain].hydra
   let depart = null
-  if (r.pain === 'levain' && r.farine === 't65') {
+  if (r.pain === 'levain' && id === 't65') {
     depart = HYDRA_T65_LEVAIN
     min = depart[0]
   }
@@ -111,6 +149,8 @@ const C_EAU = 4.18
  * l'eau ajoutée. Sans levain, on retrouve la formule classique.
  * La base réglée vaut pour trois facteurs et une pâte à 24 °C ; on en déduit
  * l'échauffement du pétrissage, puis la base pour la pâte visée.
+ * base = base réglée + ajoutVisee + ajoutLevain ; effetLevain = degrés que le
+ * levain ajoute à l'eau (ou retire) par rapport au même calcul sans levain.
  */
 export function temperatureEau(r, levain = { farine: 0, eau: 0 }, eauAjoutee = 1) {
   const poidsLevain = (levain.farine * C_FARINE + levain.eau * C_EAU) / (eauAjoutee * C_EAU)
@@ -120,11 +160,25 @@ export function temperatureEau(r, levain = { farine: 0, eau: 0 }, eauAjoutee = 1
   const autres = r.tPiece + r.tFarine + poidsLevain * r.tLevain
   const tEauIdeale = base - autres
   const tEau = Math.min(EAU_MAX, Math.max(EAU_MIN, tEauIdeale))
-  return { base, poidsLevain, echauffement, tEauIdeale, tEau, tPateObtenue: (tEau + autres) / n + echauffement }
+  const ajoutVisee = 3 * (r.tPate - PATE.defaut)
+  const ajoutLevain = poidsLevain * (r.tPate - echauffement)
+  const effetLevain = ajoutLevain - poidsLevain * r.tLevain
+  return { base, ajoutVisee, ajoutLevain, effetLevain, poidsLevain, echauffement, tEauIdeale, tEau, tPateObtenue: (tEau + autres) / n + echauffement }
 }
 
 /** Nouvelle base à trois facteurs après mesure : 3 × l'écart. */
 export const ajusterBase = (base, attendue, mesuree) => base + 3 * (attendue - mesuree)
+
+/** Correction pour la prochaine pétrissée : nouvelle base, et eau si rien d'autre ne change. */
+export function corrigerApresMesure(r, res, mesuree) {
+  const actuelle = r.bases[r.petrissage]
+  const ecart = mesuree - res.tPateObtenue
+  const voulue = ajusterBase(actuelle, res.tPateObtenue, mesuree)
+  const base = Math.min(BASE.max, Math.max(BASE.min, voulue))
+  const { tEau } = calculer({ ...r, bases: { ...r.bases, [r.petrissage]: base } })
+  const sens = Math.abs(ecart) < 0.05 ? 'juste' : ecart < 0 ? 'froide' : 'chaude'
+  return { sens, ecart: Math.abs(ecart), actuelle, base, tEau, bornee: base !== voulue }
+}
 
 /** Interpolation linéaire entre lignes [x, [min, max]], sans extrapoler. */
 function interpoler(lignes, x) {
@@ -211,16 +265,23 @@ function avertir(r, res) {
   const f = FARINES[r.farine]
   const h = r.hydratation
   const c = res.hydraConseil
+  const m = res.melange
+  const w = m ? m.w : r.w
 
-  if (f.w) {
+  if (m?.sansW.length) {
+    ajouter('info', 'Mélange sans fourchette d’hydratation', `Pas de fourchette sourcée avec : ${m.sansW.join(', ')}. Garder un peu d'eau de côté et l'ajouter selon la pâte, qui peut coller et moins bien se tenir.`)
+  } else if (f.w) {
     // Une farine complète absorbe plus : on compare à l'équivalent en farine blanche.
-    const blanche = f.complete ? h / SURPLUS_COMPLETE[0] : h
-    if (blanche > HYDRA_FARINE_FORTE && r.w < W_FORT)
-      ajouter('attention', 'Beaucoup d’eau pour cette farine', `${fr(h)} % d'hydratation réelle avec un W d'environ ${fr(r.w)} : au-delà de ${HYDRA_FARINE_FORTE} %, prendre une farine forte (W ${W_FORT} ou plus), sinon la pâte risque de s'étaler.`)
-    else if (blanche > PAINS.blanc.hydra[1] && r.w < W_COURANT)
-      ajouter('attention', 'Farine faible', `W ${fr(r.w)} pour ${fr(h)} % d'hydratation : la pâte risque de manquer de tenue. Réduire l'eau.`)
+    const surplus = (id) => (FARINES[id].complete ? SURPLUS_COMPLETE[0] : 1)
+    const blanche = h / (m ? (surplus(r.farine) * (100 - r.part2) + surplus(r.farine2) * r.part2) / 100 : surplus(r.farine))
+    if (blanche > HYDRA_FARINE_FORTE && w === null)
+      ajouter('attention', 'Beaucoup d’eau, force inconnue', `${fr(h)} % d'hydratation réelle et force du mélange non calculable : la pâte risque de s'étaler. Garder un peu d'eau de côté.`)
+    else if (blanche > HYDRA_FARINE_FORTE && w < W_FORT)
+      ajouter('attention', 'Beaucoup d’eau pour cette farine', `${fr(h)} % d'hydratation réelle avec un W d'environ ${fr(w)} : au-delà de ${HYDRA_FARINE_FORTE} %, prendre une farine forte (W ${W_FORT} ou plus), sinon la pâte risque de s'étaler.`)
+    else if (blanche > PAINS.blanc.hydra[1] && w !== null && w < W_COURANT)
+      ajouter('attention', 'Farine faible', `W ${fr(w)} pour ${fr(h)} % d'hydratation : la pâte risque de manquer de tenue. Réduire l'eau.`)
     if (h < c.min - 0.5 || h > c.max + 0.5)
-      ajouter('info', 'Hydratation hors de la fourchette', `${fr(h)} % réels, pour ${fr(c.min)} à ${fr(c.max)} % conseillés (${PAINS[r.pain].nom.toLowerCase()}, ${f.nom}).`)
+      ajouter('info', 'Hydratation hors de la fourchette', `${fr(h)} % réels, pour ${fr(c.min)} à ${fr(c.max)} % conseillés (${PAINS[r.pain].nom.toLowerCase()}, ${m ? 'mélange' : f.nom}).`)
   } else {
     ajouter('info', 'Farine pauvre en gluten', 'Le W ne s’applique pas et l’application n’a pas de fourchette d’hydratation sourcée : suivre le paquet ou une recette dédiée. Mélanger sans pétrir longtemps, cuire de préférence en moule.')
   }
@@ -237,6 +298,10 @@ function avertir(r, res) {
     ajouter('attention', 'Eau plafonnée à 40 °C', `Plafond de prudence pour les ferments. La pâte sortira vers ${Math.round(res.tPateObtenue)} °C : la laisser lever dans un endroit tiède.`)
   if (res.tEauIdeale < EAU_MIN)
     ajouter('attention', 'Eau glacée insuffisante', `La pâte sortira vers ${Math.round(res.tPateObtenue)} °C. Refroidir aussi la farine au réfrigérateur.`)
+  if (res.tEauIdeale > EAU_CHAUDE && res.tEauIdeale <= EAU_MAX)
+    ajouter('info', 'Eau inhabituellement chaude', `Environ ${Math.round(res.tEau)} °C. Vérifier les températures saisies et la base ; mélanger l'eau à la farine avant d'ajouter le ferment.`)
+  if (res.tEauIdeale < EAU_FROIDE && res.tEauIdeale >= EAU_MIN)
+    ajouter('info', 'Eau inhabituellement froide', `Environ ${Math.round(res.tEau)} °C. Vérifier les températures saisies et la base ; mettre l'eau au réfrigérateur à l'avance.`)
   if (res.cuisson.tropGros)
     ajouter('info', 'Plus de 1 kg en une seule pièce', 'Pas de durée unique fiable au four ménager. Diviser en deux pains, ou cuire plus longtemps à température plus basse en contrôlant à cœur.')
   return liste

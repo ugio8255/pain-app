@@ -30,6 +30,7 @@ export default function Planning({ recette, res, planning: p, modifier }) {
   const etapes = construirePlanning(params)
   const debut = etapes[0].debut
   const enRetard = debut < maintenant
+  const w = res.melange ? res.melange.w : recette.w
   const nuit = etapes.filter((e) => e.nuit)
   const froidConseille = nuit.length && p.mode === 'veille' ? froidSansNuit(params) : null
 
@@ -74,8 +75,8 @@ export default function Planning({ recette, res, planning: p, modifier }) {
               : <p>Décaler l'heure du pain prêt{AGENTS[recette.agent].levain ? ' ou changer le rafraîchi du levain' : ''}.</p>}
           </Avis>
         )}
-        {p.mode === 'veille' && p.froidH > 14 && recette.w < 200 && (
-          <Avis niveau="attention" titre="Long séjour au froid">Avec une farine de W {recette.w}, rester sous 14 h pour que la pâte garde sa tenue.</Avis>
+        {p.mode === 'veille' && p.froidH > 14 && w < 200 && (
+          <Avis niveau="attention" titre="Long séjour au froid">{w ? `Avec une farine de W ${Math.round(w)}` : 'Force du mélange inconnue : par prudence'}, rester sous 14 h pour que la pâte garde sa tenue.</Avis>
         )}
       </div>
 

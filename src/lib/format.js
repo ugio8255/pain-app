@@ -1,10 +1,12 @@
 const nf = (max) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: max })
-const n0 = nf(0), n1 = nf(1), n2 = nf(2)
+const n0 = nf(0), n1 = nf(1), n2 = nf(2), n3 = nf(3)
 
 /** Grammes : deux décimales sous 10 g (levure), une au-delà. */
 export const fmtG = (g) => (Math.abs(g) < 10 ? n2 : n1).format(g)
 export const fmtPct = (p) => (Math.abs(p) < 10 ? n2 : n1).format(p)
 export const fmtN = (n) => n0.format(n)
+export const fmtTemp = (t) => n1.format(t)
+export const fmtPart = (k) => n3.format(k)
 
 export function fmtDuree(min) {
   const m = Math.round(min)
