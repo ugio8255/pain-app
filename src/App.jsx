@@ -49,12 +49,15 @@ export default function App() {
   )
 }
 
+// Amène la question au milieu de l'écran, sinon la barre du bas cache ses boutons.
+const montrer = (el) => { el?.scrollIntoView({ block: 'center' }) }
+
 // Confirmation dans la page : certains navigateurs bloquent window.confirm, et rien ne se passait.
 function Reinitialiser({ confirmer }) {
   const [demande, setDemande] = useState(false)
   if (!demande) return <button type="button" className="lien" onClick={() => setDemande(true)}>Revenir aux valeurs par défaut</button>
   return (
-    <div className="avis attention" role="alert">
+    <div className="avis attention" role="alert" ref={montrer}>
       <strong>Revenir aux valeurs par défaut ?</strong>
       <div>
         <p>Tous les réglages du calculateur seront remplacés. Le planning et le levain madre sont conservés.</p>
